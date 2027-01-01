@@ -4,6 +4,11 @@ import prisma from "./prisma.js";
 const app = express();
 const port: number = 3000;
 
+const HEADERS = {
+	"User-Agent":
+		"osrs-drop-simulator (https://github.com/JuanTGit/osrs-drop-simulator)",
+};
+
 app.get("/items", (req, res) => {
 	res.json({ message: "OSRS GE API is running" });
 });
@@ -36,6 +41,7 @@ async function getItemId(rawName: string): Promise<number> {
 async function getItemPrice(id: number): Promise<itemPriceInfo> {
 	const response = await fetch(
 		`https://prices.runescape.wiki/api/v1/osrs/latest?id=${id}`,
+		{ headers: HEADERS },
 	);
 
 	if (!response.ok) {
