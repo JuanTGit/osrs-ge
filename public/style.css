@@ -1,0 +1,427 @@
+/* Colours are taken from the in-game bank and Grand Exchange windows */
+:root {
+	color-scheme: dark;
+	--page: #211b14;
+	--panel: #494034;
+	--slot: #3a3228;
+	--hover: #5b5041;
+	--edge-light: #766a58;
+	--edge-dark: #17120c;
+	--title: #ff981f;
+	--highlight: #ffe139;
+	--text: #f6efe2;
+	--muted: #cfc2ab;
+	--error: #ffb3a1;
+}
+
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+body {
+	margin: 0;
+	background: var(--page);
+	color: var(--text);
+	font: 16px/1.5 "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+main {
+	max-width: 960px;
+	margin: 0 auto;
+	padding: clamp(24px, 6vw, 64px) 16px;
+}
+
+h1,
+h2 {
+	color: var(--title);
+	line-height: 1.1;
+	text-shadow: 2px 2px 0 #000;
+}
+
+h1 {
+	margin: 0 0 28px;
+	font-size: clamp(30px, 6vw, 46px);
+	text-wrap: balance;
+}
+
+h2 {
+	margin: 0 0 16px;
+	font-size: 22px;
+}
+
+#count {
+	color: var(--highlight);
+}
+
+ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Raised window edge, like the game interface */
+.search,
+.tracked {
+	padding: clamp(16px, 3vw, 24px);
+	background: var(--panel);
+	border: 2px solid var(--edge-dark);
+	box-shadow: inset 2px 2px 0 var(--edge-light);
+}
+
+/* ---------- Search ---------- */
+
+.search label {
+	display: block;
+	margin-bottom: 8px;
+	font-weight: bold;
+}
+
+#search {
+	width: 100%;
+	height: 52px;
+	padding: 0 14px;
+	background: var(--page);
+	color: var(--highlight);
+	border: 2px solid var(--edge-dark);
+	border-radius: 0;
+	font: inherit;
+	font-size: 18px;
+}
+
+#search::placeholder {
+	color: var(--muted);
+}
+
+#results {
+	margin-top: 12px;
+	border: 2px solid var(--edge-dark);
+	background: var(--slot);
+}
+
+#results li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 12px;
+}
+
+#results li + li {
+	border-top: 1px solid var(--edge-dark);
+}
+
+#results .name {
+	flex: 1;
+	overflow-wrap: anywhere;
+}
+
+#results .note {
+	padding: 10px 0;
+	color: var(--muted);
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+	min-height: 44px;
+	padding: 0 16px;
+	background: var(--panel);
+	color: var(--title);
+	border: 2px solid var(--edge-dark);
+	box-shadow: inset 1px 1px 0 var(--edge-light);
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+	background: var(--hover);
+	color: var(--highlight);
+}
+
+button:disabled {
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+	color: var(--muted);
+	cursor: default;
+}
+
+:focus-visible {
+	outline: 3px solid var(--highlight);
+	outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+
+#message {
+	min-height: 24px;
+	margin: 12px 0;
+	color: var(--muted);
+}
+
+#message.error {
+	color: var(--error);
+}
+
+/* ---------- Tracked items ---------- */
+
+#tracked {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+	gap: 10px;
+}
+
+#tracked li {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 10px;
+	background: var(--slot);
+	border: 2px solid var(--edge-dark);
+	text-align: center;
+}
+
+#tracked .name {
+	overflow-wrap: anywhere;
+}
+
+#tracked button {
+	width: 100%;
+}
+
+/* The icon and name, which open the item's prices */
+#tracked .open {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 4px;
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+	color: var(--text);
+	font-weight: normal;
+}
+
+#tracked .open:hover {
+	background: var(--hover);
+	color: var(--highlight);
+}
+
+#empty {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* ---------- Item detail ---------- */
+
+#detail {
+	width: min(520px, calc(100% - 32px));
+	max-height: calc(100dvh - 32px);
+	padding: clamp(16px, 4vw, 24px);
+	overflow-y: auto;
+	background: var(--panel);
+	color: var(--text);
+	border: 2px solid var(--edge-dark);
+	box-shadow: inset 2px 2px 0 var(--edge-light);
+}
+
+#detail::backdrop {
+	background: rgb(0 0 0 / 0.7);
+}
+
+.detail-top {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.detail-top h2 {
+	flex: 1;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.prices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); /* stacks on phones */
+	gap: 10px;
+	margin: 20px 0 0;
+}
+
+.prices div {
+	padding: 12px;
+	background: var(--slot);
+	border: 2px solid var(--edge-dark);
+}
+
+.prices dt {
+	color: var(--muted);
+}
+
+.prices dd {
+	margin: 0;
+	color: var(--highlight);
+	font-size: 20px;
+	font-weight: bold;
+}
+
+#detail-message {
+	margin: 8px 0 0;
+	color: var(--error);
+}
+
+#detail h3 {
+	margin: 20px 0 8px;
+	font-size: 18px;
+}
+
+#detail table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: clamp(14px, 4vw, 16px);
+	font-variant-numeric: tabular-nums;
+}
+
+#detail th,
+#detail td {
+	padding: 8px 4px;
+	border-bottom: 1px solid var(--edge-dark);
+	text-align: right;
+}
+
+#detail th:first-child,
+#detail td:first-child {
+	text-align: left;
+}
+
+#detail th {
+	color: var(--muted);
+}
+
+.note {
+	margin: 12px 0 0;
+	color: var(--muted);
+	font-size: 14px;
+}
+
+/* ---------- Price chart ---------- */
+
+.periods {
+	display: flex;
+	gap: 6px;
+}
+
+.periods button {
+	flex: 1;
+	padding: 0;
+}
+
+.periods [aria-pressed="true"] {
+	background: var(--page);
+	color: var(--highlight);
+	box-shadow: none;
+}
+
+#chart-body {
+	margin-top: 10px;
+	padding: 12px;
+	background: var(--slot);
+	border: 2px solid var(--edge-dark);
+}
+
+#chart-body.loading {
+	opacity: 0.5;
+}
+
+.readout {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 16px;
+	font-size: 14px;
+}
+
+.readout #chart-date {
+	flex-basis: 100%;
+	color: var(--muted);
+}
+
+/* A short piece of the line, so the colours are explained */
+.key::before {
+	content: "";
+	display: inline-block;
+	width: 14px;
+	height: 3px;
+	margin-right: 6px;
+	vertical-align: middle;
+	background: var(--line);
+}
+
+/* Checked for contrast and colour blindness against --slot */
+.high {
+	--line: #d98a1f;
+}
+
+.low {
+	--line: #4f9fe0;
+}
+
+#chart {
+	height: 220px;
+	margin-top: 8px;
+	touch-action: pan-y; /* slide sideways to read, up and down to scroll */
+}
+
+#chart svg {
+	display: block;
+}
+
+#chart text {
+	fill: var(--muted);
+	font-size: 13px;
+}
+
+#chart .grid {
+	stroke: var(--hover);
+}
+
+#chart .crosshair {
+	stroke: var(--muted);
+}
+
+#chart .line {
+	fill: none;
+	stroke: var(--line);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+#chart .dot {
+	fill: var(--line);
+	stroke: var(--slot);
+	stroke-width: 2;
+}
+
+summary {
+	padding: 10px 0;
+	color: var(--title);
+	cursor: pointer;
+}
+
+/* Keeps its space while loading, or if the wiki has no picture */
+.icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+}
+
+.icon img {
+	max-width: 100%;
+	max-height: 100%;
+}

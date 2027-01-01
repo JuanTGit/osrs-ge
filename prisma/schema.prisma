@@ -11,7 +11,15 @@ model PriceHistory {
     id        Int      @id @default(autoincrement())
     itemName  String
     itemId    Int
-    high      Int
-    low       Int
+    high      BigInt // some items cost more than Int can hold (2,147,483,647)
+    low       BigInt
+    createdAt DateTime @default(now())
+}
+
+model TrackedItem {
+    id        Int      @id @default(autoincrement())
+    itemId    Int      @unique // the OSRS item ID, so an item can only be tracked once
+    itemName  String
+    icon      String
     createdAt DateTime @default(now())
 }

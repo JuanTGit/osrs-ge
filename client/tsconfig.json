@@ -1,0 +1,13 @@
+{
+	// Builds the page's script: client/app.ts -> public/app.js
+	"extends": "../tsconfig.json",
+	"include": ["."],
+	"compilerOptions": {
+		"rootDir": ".",
+		"outDir": "../public",
+		"lib": ["esnext", "dom"], // browser types, e.g. document
+		"sourceMap": false,
+		"declaration": false,
+		"declarationMap": false
+	}
+}
