@@ -1,0 +1,17 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model PriceHistory {
+    id        Int      @id @default(autoincrement())
+    itemName  String
+    itemId    Int
+    high      Int
+    low       Int
+    createdAt DateTime @default(now())
+}
