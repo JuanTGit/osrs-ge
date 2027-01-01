@@ -1,11 +1,13 @@
-// import * as dotenv from "dotenv";
-// dotenv.config();
-
 import express from "express";
-import prisma from "../prisma";
+import prisma from "./prisma.js";
 
 const app = express();
 const port: number = 3000;
+
+const HEADERS = {
+	"User-Agent":
+		"osrs-drop-simulator (https://github.com/JuanTGit/osrs-drop-simulator)",
+};
 
 app.get("/items", (req, res) => {
 	res.json({ message: "OSRS GE API is running" });
@@ -17,8 +19,9 @@ interface itemPriceInfo {
 	low: number;
 	lowTime?: number; // Optional
 }
-
+// async function name(params: type) {} - Needs to be built
 // Resuable async functions to fetch item ids and prices
+
 async function getItemId(rawName: string): Promise<number> {
 	const name: string =
 		rawName.charAt(0).toUpperCase() + rawName.slice(1).toLowerCase();
@@ -29,6 +32,7 @@ async function getItemId(rawName: string): Promise<number> {
 	if (!response.ok) {
 		throw new Error(`failed to fetch ${name}`);
 	}
+	// const guide = NONAME;
 	const data = await response.json();
 
 	return data[name];
@@ -37,6 +41,7 @@ async function getItemId(rawName: string): Promise<number> {
 async function getItemPrice(id: number): Promise<itemPriceInfo> {
 	const response = await fetch(
 		`https://prices.runescape.wiki/api/v1/osrs/latest?id=${id}`,
+		{ headers: HEADERS },
 	);
 
 	if (!response.ok) {
@@ -46,7 +51,7 @@ async function getItemPrice(id: number): Promise<itemPriceInfo> {
 	const data = await response.json();
 	return data.data[id];
 }
-
+// 1,4,1,2,3
 /* 
 Test functions
 */
