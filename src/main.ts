@@ -1,66 +1,58 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import prisma from "./prisma.js";
+import {
+	findItemById,
+	findItemByName,
+	getPriceSeries,
+	HEADERS,
+	isPeriod,
+	PRICES_API,
+	searchItems,
+} from "./wiki.js";
 
 const app = express();
 const port: number = 3000;
 
-const HEADERS = {
-	"User-Agent":
-		"osrs-drop-simulator (https://github.com/JuanTGit/osrs-drop-simulator)",
-};
+// The front end: serves public/index.html at http://localhost:3000
+app.use(express.static(fileURLToPath(new URL("../public", import.meta.url))));
+app.use(express.json());
 
 app.get("/items", (req, res) => {
 	res.json({ message: "OSRS GE API is running" });
 });
 
 interface itemPriceInfo {
-	high: number;
-	highTime?: number; // Optional
-	low: number;
-	lowTime?: number; // Optional
+	high: number | null; // null when nobody has traded it recently
+	highTime?: number | null; // Optional
+	low: number | null;
+	lowTime?: number | null; // Optional
 }
 // async function name(params: type) {} - Needs to be built
-// Resuable async functions to fetch item ids and prices
-
-async function getItemId(rawName: string): Promise<number> {
-	const name: string =
-		rawName.charAt(0).toUpperCase() + rawName.slice(1).toLowerCase();
-	const response = await fetch(
-		"https://oldschool.runescape.wiki/?title=Module:GEIDs/data.json&action=raw&ctype=application%2Fjson",
-	);
-
-	if (!response.ok) {
-		throw new Error(`failed to fetch ${name}`);
-	}
-	// const guide = NONAME;
-	const data = await response.json();
-
-	return data[name];
-}
+// Resuable async function to fetch prices
 
 async function getItemPrice(id: number): Promise<itemPriceInfo> {
-	const response = await fetch(
-		`https://prices.runescape.wiki/api/v1/osrs/latest?id=${id}`,
-		{ headers: HEADERS },
-	);
+	const response = await fetch(`${PRICES_API}/latest?id=${id}`, {
+		headers: HEADERS,
+	});
 
 	if (!response.ok) {
 		throw new Error(`Failed to fetch price for item ${id}`);
 	}
 
 	const data = await response.json();
-	return data.data[id];
+	return data.data[id] ?? { high: null, low: null };
 }
 // 1,4,1,2,3
 /* 
 Test functions
 */
 
-// getItemId("abyssal whip").then((name) => {
-// 	console.log(`${name}`);
+// findItemByName("abyssal whip").then((item) => {
+// 	console.log(`${item?.id}`);
 // });
 // getItemPrice(4151).then((price) => {
-// 	console.log(`${price.high.toLocaleString()}`);
+// 	console.log(`${price.high?.toLocaleString()}`);
 // });
 
 /* 
@@ -70,65 +62,136 @@ User search(query 10) => User selects name => name looks up id => id gives price
 
 // Find Item ID from Item Name - Query 10
 app.get("/items/search", async (req, res) => {
-	const name = String(req.query.q).toLowerCase();
-
-	const information = await fetch(
-		"https://oldschool.runescape.wiki/?title=Module:GEIDs/data.json&action=raw&ctype=application%2Fjson",
-	);
-
-	if (!information.ok) {
-		throw new Error(`failed to fetch ${name}`);
-	}
-
-	const data = await information.json();
-	const filteredStr = Object.entries(data)
-		.filter(([key]) => key.toLowerCase().includes(name))
-		.slice(0, 10)
-		.map(([name, id]) => ({ name, id }));
-
-	res.json(filteredStr);
+	res.json(await searchItems(String(req.query.q ?? "")));
 });
 
 // Get item info from item name
 app.get("/items/:name", async (req, res) => {
-	const name = String(req.params.name).toLowerCase();
-	const response = await getItemId(name);
+	const item = await findItemByName(req.params.name);
 
-	res.json({ name, id: response });
+	if (!item) {
+		res.status(404).json({ error: "That item doesn't exist." });
+		return;
+	}
+
+	res.json({ name: item.name, id: item.id });
 });
 
-// Current Price data for Item ID
-app.get(`/items/:name/price`, async (req, res) => {
-	const rawName = String(req.params.name);
-	const name: string =
-		rawName.charAt(0).toUpperCase() + rawName.slice(1).toLowerCase();
+// Current price data for an item
+app.get("/items/:name/price", async (req, res) => {
+	const item = await findItemByName(req.params.name);
 
-	const itemId = await getItemId(name);
-	const itemStockValue = await getItemPrice(itemId);
-	const { high, low } = itemStockValue;
+	if (!item) {
+		res.status(404).json({ error: "That item doesn't exist." });
+		return;
+	}
 
-	await prisma.priceHistory.create({
-		data: {
-			itemName: name,
-			itemId: itemId,
-			high: high,
-			low: low,
-		},
+	const { high, low } = await getItemPrice(item.id);
+
+	// Only save a price when it's different from the last one saved
+	if (high !== null && low !== null) {
+		const last = await prisma.priceHistory.findFirst({
+			where: { itemId: item.id },
+			orderBy: { createdAt: "desc" },
+		});
+
+		if (!last || Number(last.high) !== high || Number(last.low) !== low) {
+			await prisma.priceHistory.create({
+				data: { itemName: item.name, itemId: item.id, high, low },
+			});
+		}
+	}
+
+	res.json({ name: item.name, high, low });
+});
+
+// The latest 50 saved prices for an item - newest first
+app.get("/items/:name/history", async (req, res) => {
+	const item = await findItemByName(req.params.name);
+
+	if (!item) {
+		res.status(404).json({ error: "That item doesn't exist." });
+		return;
+	}
+
+	const itemPriceHistory = await prisma.priceHistory.findMany({
+		where: { itemId: item.id },
+		orderBy: { createdAt: "desc" },
+		take: 50,
 	});
 
-	res.json({ name, high, low });
+	// The database returns high and low as BigInt, which JSON can't hold.
+	// Number is exact up to 9 quadrillion, far above any item's price.
+	res.json(
+		itemPriceHistory.map((saved) => ({
+			...saved,
+			high: Number(saved.high),
+			low: Number(saved.low),
+		})),
+	);
 });
 
-app.get("/items/:name/history", async (req, res) => {
-	const rawName = String(req.params.name).toLowerCase();
-	const name = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+// Average prices over a period, for the chart - e.g. /items/shark/chart?period=30d
+app.get("/items/:name/chart", async (req, res) => {
+	const item = await findItemByName(req.params.name);
 
-	const itemPirceHistory = await prisma.priceHistory.findMany({
-		where: { itemName: name },
+	if (!item) {
+		res.status(404).json({ error: "That item doesn't exist." });
+		return;
+	}
+
+	const period = String(req.query.period ?? "30d");
+
+	if (!isPeriod(period)) {
+		res.status(400).json({ error: "That period isn't available." });
+		return;
+	}
+
+	res.json(await getPriceSeries(item.id, period));
+});
+
+// Tracked items - newest first
+app.get("/tracked", async (req, res) => {
+	const tracked = await prisma.trackedItem.findMany({
 		orderBy: { createdAt: "desc" },
 	});
 
-	res.json(itemPirceHistory);
+	res.json(tracked);
+});
+
+// Track an item. Only the ID is accepted; the name and icon come from the wiki,
+// so a made-up item can't be saved.
+app.post("/tracked", async (req, res) => {
+	const itemId: unknown = req.body?.itemId;
+	const item =
+		typeof itemId === "number" ? await findItemById(itemId) : undefined;
+
+	if (!item) {
+		res.status(400).json({ error: "That item doesn't exist." });
+		return;
+	}
+
+	// upsert: tracking the same item twice keeps the one that's already there
+	const tracked = await prisma.trackedItem.upsert({
+		where: { itemId: item.id },
+		create: { itemId: item.id, itemName: item.name, icon: item.icon },
+		update: {},
+	});
+
+	res.status(201).json(tracked);
+});
+
+// Stop tracking an item
+app.delete("/tracked/:itemId", async (req, res) => {
+	const itemId = Number(req.params.itemId);
+
+	if (!Number.isInteger(itemId)) {
+		res.status(400).json({ error: "Item ID must be a number." });
+		return;
+	}
+
+	await prisma.trackedItem.deleteMany({ where: { itemId } });
+	res.status(204).end();
 });
 
 app.listen(port, () => {
