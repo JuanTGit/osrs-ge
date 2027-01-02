@@ -1,0 +1,360 @@
+<!--
+Source of the five tool pages, for exact sizes, colours and words. Read it, but don't open it:
+it needs a runtime that isn't in this repo. {{x}} is a value, <sc-for> repeats and <sc-if> hides.
+The data is one sample row for each page, with its price history cut short. The prices are from January 1.
+See tools.md for which numbers to take from the server instead.
+-->
+<style>
+body{margin:0;background:#0b0d0e}
+a{color:#e3b23c}a:hover{color:#fff}
+.app{color-scheme:dark;scrollbar-width:thin;scrollbar-color:#3a4348 transparent;position:relative;display:flex;height:100vh;overflow:hidden;background:#0b0d0e;color:#eceff0;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit;cursor:pointer}.app button:disabled{cursor:default}
+.app :focus-visible{outline:2px solid #eceff0;outline-offset:1px}
+.side{width:172px;flex:none;display:flex;flex-direction:column;gap:2px;padding:16px 10px;background:#101315;border-right:1px solid #22282b}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.work{flex:1;min-height:0;display:flex}.scroll{flex:1;min-width:0;overflow:auto}
+.panel{width:368px;flex:none;overflow:auto;padding:16px 18px;background:#101315;border-left:1px solid #22282b}
+.flips{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
+.flips th{position:sticky;top:0;z-index:1;height:32px;padding:0 10px;background:#0b0d0e;border-bottom:1px solid #2b3236;font-weight:400;text-align:right;white-space:nowrap}
+.flips td{padding:0 10px;border-bottom:1px solid #181c1f;text-align:right;white-space:nowrap}.flips :is(th,td):first-child{padding-left:16px;text-align:left}
+.flips tr.row{cursor:pointer}.flips tr.row:hover td{background:#171b1e}
+.facts{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}.facts :is(th,td){padding:9px 0;border-bottom:1px solid #22282b;text-align:right;font-weight:400}.facts :is(th,td):first-child{text-align:left}
+.slots{display:grid;grid-template-columns:188px repeat(8,minmax(0,1fr));gap:6px;padding:10px 16px;background:#101315;border-top:1px solid #22282b}
+@media(max-width:900px){.app{height:auto;min-height:100vh;flex-direction:column;overflow:visible}.side{width:auto;flex-direction:row;overflow-x:auto;border-right:0}.work{flex-direction:column}.panel{width:auto;border-left:0}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.tour{position:fixed!important;inset:auto 16px 16px 16px!important;width:auto!important}}
+</style>
+
+<!-- ========== Pages ========== -->
+<sc-if value="{{isCoffer}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 12px 16px 0">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">Death’s Coffer</h1>
+<p style="margin: 0; color: #a3adb2">Hand Death an item and he puts 105% of its guide price toward your death fees. Guide prices are from Jan 1, 9:19 PM, and can change every 3 hours.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px 12px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="need" style="color: #a3adb2">Coffer needs</label><input id="need" type="text" value="{{ntext}}" onChange="{{setNeed}}" style="width: 104px; height: 32px; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit"></div>
+<div role="group" aria-label="What to buy" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{kinds}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+<div role="group" aria-label="Return" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{cReturns}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+<input type="search" value="{{q}}" onInput="{{setQ}}" aria-label="Filter by item name" placeholder="Filter by name" style="flex: 1 1 140px; max-width: 220px; height: 32px; margin-left: auto; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit">
+<div role="group" aria-label="Row height" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{denses}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+</div>
+<div class="work">
+<div class="scroll">
+<table class="flips" style="font-size: {{fs}}">
+<thead><tr>
+<sc-for list="{{cHeads}}" as="h" hint-placeholder-count="8"><th scope="col" aria-sort="{{h.aria}}" style="width: {{h.w}}"><button type="button" onClick="{{h.sort}}" style="height: 30px; padding: 0; border: 0; background: none; color: {{h.fg}}">{{h.t}} <span style="color: {{accent}}">{{h.arrow}}</span></button><sc-if value="{{h.info}}" hint-placeholder-val="{{false}}"><span onMouseEnter="{{tip.show}}" onMouseLeave="{{tip.hide}}" style="position: relative; display: inline-block; margin-left: 4px; vertical-align: top"><button type="button" aria-label="Why so few?" aria-expanded="{{tip.on}}" aria-describedby="why-so-few" onClick="{{tip.toggle}}" onFocus="{{tip.show}}" onBlur="{{tip.hide}}" onKeyDown="{{tip.key}}" style="display: grid; place-items: center; width: 22px; height: 30px; margin-right: -6px; padding: 0; border: 0; background: none"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="{{tip.c}}" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="6"></circle><path d="M7 6.4v3.4M7 4.1v.1"></path></svg></button><sc-if value="{{tip.on}}" hint-placeholder-val="{{false}}"><span id="why-so-few" role="tooltip" style="position: absolute; z-index: 4; top: 100%; right: -6px; display: block; width: 300px; padding: 14px 16px; border: 1px solid #3a4348; border-radius: 8px; background: #1b2023; box-shadow: 0 12px 32px rgba(0,0,0,0.6); color: #c3cbcf; font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.45; text-align: left; white-space: normal"><b style="display: block; margin-bottom: 4px; color: #eceff0; font-weight: 600">Why so few?</b>You only get some of what trades. Many go at a higher price, and other players are buying too. The game also limits how many you can buy.<span style="display: block; margin-top: 10px; color: #eceff0; font-weight: 500">{{tip.name}}</span><sc-for list="{{tip.lines}}" as="l" hint-placeholder-count="4"><span style="display: flex; justify-content: space-between; gap: 12px; margin-top: {{l.mt}}; padding-top: 4px; border-top: {{l.bt}}; color: {{l.c}}; font-weight: {{l.w}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></span></sc-for></span></sc-if></span></sc-if></th></sc-for>
+</tr></thead>
+<tbody>
+<sc-for list="{{cRows}}" as="r" hint-placeholder-count="20">
+<tr class="row" onClick="{{r.pick}}" style="height: {{rowH}}">
+<td style="background: {{r.bg}}"><span style="display: flex; align-items: center; gap: 9px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="#a3adb2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" style="flex: none"><path d="{{r.g}}"></path></svg><button type="button" style="overflow: hidden; padding: 0; border: 0; background: none; color: {{r.fg}}; font-weight: 500; text-overflow: ellipsis">{{r.n}}</button><span style="color: {{r.tc}}; font-size: 12px">{{r.tag}}</span></span></td>
+<td style="background: {{r.bg}}">{{r.pay}}</td>
+<td style="background: {{r.bg}}">{{r.guide}}</td>
+<td style="background: {{r.bg}}">{{r.adds}}</td>
+<td style="background: {{r.bg}}; color: #6cc47c; font-weight: 600">{{r.extra}}</td>
+<td style="background: {{r.bg}}">{{r.ret}}</td>
+<td style="background: {{r.bg}}">{{r.vol}}</td>
+<td style="background: {{r.bg}}">{{r.can}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<p style="margin: 0; padding: 16px; color: #a3adb2">{{cNote}}</p>
+</div>
+<aside class="panel" aria-label="Selected item">
+<h2 style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600">{{c.n}}</h2>
+<p style="margin: 4px 0 12px; color: #c3cbcf">{{c.room}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 6px; color: #c3cbcf; font-size: 13px"><sc-for list="{{c.keys}}" as="k" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 2px; background: {{k.c}}"></span>{{k.t}} <b style="color: #eceff0; font-weight: 600">{{k.v}}</b></span></sc-for><span style="color: #a3adb2">{{c.when}}</span></div>
+<svg viewBox="{{c.vb}}" role="img" aria-label="{{c.alt}}" onMouseMove="{{c.move}}" onMouseLeave="{{c.leave}}" style="display: block; width: 100%; height: auto; font-size: 11px"><sc-for list="{{c.ticks}}" as="t" hint-placeholder-count="3"><line x1="{{c.x0}}" x2="{{c.x1}}" y1="{{t.y}}" y2="{{t.y}}" stroke="#242a2e"></line><text x="0" y="{{t.ty}}" fill="#a3adb2">{{t.t}}</text></sc-for><path d="{{c.band}}" fill="#ffffff" fill-opacity="0.05"></path><line x1="{{c.x0}}" x2="{{c.x1}}" y1="{{c.sellY}}" y2="{{c.sellY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><line x1="{{c.x0}}" x2="{{c.x1}}" y1="{{c.buyY}}" y2="{{c.buyY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><path d="{{c.hi}}" fill="none" stroke="#4a86e8" stroke-width="2" stroke-linejoin="round"></path><path d="{{c.lo}}" fill="none" stroke="#c9437f" stroke-width="2" stroke-linejoin="round"></path><text x="{{c.tx}}" y="{{c.sellTy}}" fill="#eceff0">{{c.sellT}}</text><text x="{{c.tx}}" y="{{c.buyTy}}" fill="#eceff0">{{c.buyT}}</text><line x1="{{c.hx}}" x2="{{c.hx}}" y1="8" y2="{{c.yb}}" stroke="#eceff0" stroke-opacity="{{c.ho}}"></line><text x="{{c.x0}}" y="{{c.xl}}" fill="#a3adb2">{{c.from}}</text><text x="{{c.x1}}" y="{{c.xl}}" fill="#a3adb2" text-anchor="end">{{c.to}}</text></svg>
+<div style="margin: 12px 0 10px"><sc-for list="{{c.lines}}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<p style="margin: 0 0 12px; color: #c3cbcf">{{c.plan}}</p>
+<button type="button" onClick="{{c.add}}" disabled="{{c.noAdd}}" style="width: 100%; height: 40px; border: 0; border-radius: 6px; background: {{c.btnBg}}; color: {{c.btnFg}}; font-weight: 600">{{c.addText}}</button>
+<ol style="display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; padding-left: 20px; color: #c3cbcf"><li>{{c.step1}}<sc-for list="{{c.parts}}" as="x" hint-placeholder-count="3"><span style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #eceff0; font-variant-numeric: tabular-nums"><span>{{x.n}}</span><span style="margin-left: auto; color: #a3adb2; font-size: 13px">{{x.t}}</span><span style="min-width: 52px; text-align: right">{{x.v}}</span></span></sc-for></li><sc-if value="{{c.isSet}}" hint-placeholder-val="{{true}}"><li>Ask a clerk there to make the set for free.</li></sc-if><li>Sacrifice it at Death’s Office. You can’t get it back, and it only pays death fees and boss rooms.</li></ol>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{isTool}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 12px 16px 0">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">{{T.title}}</h1>
+<p style="margin: 0; color: #a3adb2">{{T.intro}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px 12px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="budget" style="color: #a3adb2">Budget</label><input id="budget" type="text" value="{{btext}}" onChange="{{setBudget}}" style="width: 112px; height: 32px; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit"></div>
+<sc-for list="{{T.segs}}" as="g" hint-placeholder-count="2"><div role="group" aria-label="{{g.label}}" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{g.items}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div></sc-for>
+<input type="search" value="{{q}}" onInput="{{setQ}}" aria-label="Filter by item name" placeholder="Filter by name" style="flex: 1 1 140px; max-width: 220px; height: 32px; margin-left: auto; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit">
+<div role="group" aria-label="Row height" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{denses}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+</div>
+<div class="work">
+<div class="scroll">
+<table class="flips" style="font-size: {{fs}}">
+<thead><tr>
+<sc-for list="{{T.heads}}" as="h" hint-placeholder-count="8"><th scope="col" aria-sort="{{h.aria}}" style="width: {{h.w}}"><button type="button" onClick="{{h.sort}}" style="height: 30px; padding: 0; border: 0; background: none; color: {{h.fg}}">{{h.t}} <span style="color: {{accent}}">{{h.arrow}}</span></button><sc-if value="{{h.info}}" hint-placeholder-val="{{false}}"><span onMouseEnter="{{T.tip.show}}" onMouseLeave="{{T.tip.hide}}" style="position: relative; display: inline-block; margin-left: 4px; vertical-align: top"><button type="button" aria-label="{{T.tip.title}}" aria-expanded="{{T.tip.on}}" aria-describedby="why-so-few" onClick="{{T.tip.toggle}}" onFocus="{{T.tip.show}}" onBlur="{{T.tip.hide}}" onKeyDown="{{T.tip.key}}" style="display: grid; place-items: center; width: 22px; height: 30px; margin-right: -6px; padding: 0; border: 0; background: none"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="{{T.tip.c}}" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="6"></circle><path d="M7 6.4v3.4M7 4.1v.1"></path></svg></button><sc-if value="{{T.tip.on}}" hint-placeholder-val="{{false}}"><span id="why-so-few" role="tooltip" style="position: absolute; z-index: 4; top: 100%; right: -6px; display: block; width: 300px; padding: 14px 16px; border: 1px solid #3a4348; border-radius: 8px; background: #1b2023; box-shadow: 0 12px 32px rgba(0,0,0,0.6); color: #c3cbcf; font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.45; text-align: left; white-space: normal"><b style="display: block; margin-bottom: 4px; color: #eceff0; font-weight: 600">{{T.tip.title}}</b>{{T.tip.why}}<span style="display: block; margin-top: 10px; color: #eceff0; font-weight: 500">{{T.tip.name}}</span><sc-for list="{{T.tip.lines}}" as="l" hint-placeholder-count="4"><span style="display: flex; justify-content: space-between; gap: 12px; margin-top: {{l.mt}}; padding-top: 4px; border-top: {{l.bt}}; color: {{l.c}}; font-weight: {{l.w}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></span></sc-for></span></sc-if></span></sc-if></th></sc-for>
+</tr></thead>
+<tbody>
+<sc-for list="{{T.rows}}" as="r" hint-placeholder-count="20">
+<tr class="row" onClick="{{r.pick}}" style="height: {{rowH}}">
+<td style="background: {{r.bg}}"><span style="display: flex; align-items: center; gap: 9px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="#a3adb2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" style="flex: none"><path d="{{r.g}}"></path></svg><button type="button" style="overflow: hidden; padding: 0; border: 0; background: none; color: {{r.fg}}; font-weight: 500; text-overflow: ellipsis">{{r.n}}</button><span style="color: {{accent}}; font-size: 12px">{{r.tag}}</span></span></td>
+<sc-for list="{{r.cells}}" as="x" hint-placeholder-count="8"><td style="background: {{r.bg}}; color: {{x.c}}; font-weight: {{x.w}}">{{x.t}}</td></sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<p style="margin: 0; padding: 16px; color: #a3adb2">{{T.note}}</p>
+</div>
+<aside class="panel" aria-label="Selected item">
+<h2 style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600">{{T.p.n}}</h2>
+<p style="margin: 4px 0 12px; color: #c3cbcf">{{T.p.room}}</p>
+<sc-if value="{{T.p.hasLine}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 6px; color: #c3cbcf; font-size: 13px"><sc-for list="{{T.p.keys}}" as="k" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 2px; background: {{k.c}}"></span>{{k.t}} <b style="color: #eceff0; font-weight: 600">{{k.v}}</b></span></sc-for><span style="color: #a3adb2">{{T.p.when}}</span></div>
+<svg viewBox="{{T.p.vb}}" role="img" aria-label="{{T.p.alt}}" onMouseMove="{{T.p.move}}" onMouseLeave="{{T.p.leave}}" style="display: block; width: 100%; height: auto; font-size: 11px"><sc-for list="{{T.p.ticks}}" as="t" hint-placeholder-count="3"><line x1="{{T.p.x0}}" x2="{{T.p.x1}}" y1="{{t.y}}" y2="{{t.y}}" stroke="#242a2e"></line><text x="0" y="{{t.ty}}" fill="#a3adb2">{{t.t}}</text></sc-for><path d="{{T.p.band}}" fill="#ffffff" fill-opacity="0.05"></path><line x1="{{T.p.x0}}" x2="{{T.p.x1}}" y1="{{T.p.sellY}}" y2="{{T.p.sellY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><line x1="{{T.p.x0}}" x2="{{T.p.x1}}" y1="{{T.p.buyY}}" y2="{{T.p.buyY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><path d="{{T.p.hi}}" fill="none" stroke="#4a86e8" stroke-width="2" stroke-linejoin="round"></path><path d="{{T.p.lo}}" fill="none" stroke="#c9437f" stroke-width="2" stroke-linejoin="round"></path><text x="{{T.p.tx}}" y="{{T.p.sellTy}}" fill="#eceff0">{{T.p.sellT}}</text><text x="{{T.p.tx}}" y="{{T.p.buyTy}}" fill="#eceff0">{{T.p.buyT}}</text><line x1="{{T.p.hx}}" x2="{{T.p.hx}}" y1="8" y2="{{T.p.yb}}" stroke="#eceff0" stroke-opacity="{{T.p.ho}}"></line><text x="{{T.p.x0}}" y="{{T.p.xl}}" fill="#a3adb2">{{T.p.from}}</text><text x="{{T.p.x1}}" y="{{T.p.xl}}" fill="#a3adb2" text-anchor="end">{{T.p.to}}</text></svg></sc-if>
+<sc-if value="{{T.p.hasDots}}" hint-placeholder-val="{{false}}"><div style="margin-bottom: 4px; color: #eceff0; font-weight: 500">Price of one dose</div><svg viewBox="0 0 332 {{T.p.dh}}" role="img" aria-label="{{T.p.dalt}}" style="display: block; width: 100%; height: auto; font-size: 13px"><sc-for list="{{T.p.dots}}" as="o" hint-placeholder-count="4"><text x="0" y="{{o.ty}}" fill="{{o.fg}}">{{o.k}}</text><line x1="92" x2="262" y1="{{o.y}}" y2="{{o.y}}" stroke="#2b3236"></line><circle cx="{{o.x}}" cy="{{o.y}}" r="{{o.r}}" fill="{{o.c}}"></circle><text x="332" y="{{o.ty}}" fill="{{o.fg}}" text-anchor="end">{{o.v}}</text></sc-for></svg></sc-if>
+<div style="margin: 12px 0 10px"><sc-for list="{{T.p.lines}}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<p style="margin: 0 0 12px; color: #c3cbcf">{{T.p.plan}}</p>
+<button type="button" onClick="{{T.p.add}}" disabled="{{T.p.noAdd}}" style="width: 100%; height: 40px; border: 0; border-radius: 6px; background: {{T.p.btnBg}}; color: {{T.p.btnFg}}; font-weight: 600">{{T.p.addText}}</button>
+<ol style="display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; padding-left: 20px; color: #c3cbcf"><sc-for list="{{T.p.steps}}" as="k" hint-placeholder-count="3"><li>{{k.t}}<sc-for list="{{k.parts}}" as="x" hint-placeholder-count="0"><span style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #eceff0; font-variant-numeric: tabular-nums"><span>{{x.n}}</span><span style="margin-left: auto; color: #a3adb2; font-size: 13px">{{x.t}}</span><span style="min-width: 62px; text-align: right">{{x.v}}</span></span></sc-for></li></sc-for></ol>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{isKit}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 12px 16px 0">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">Kit costs</h1>
+<p style="margin: 0; color: #a3adb2">What your kit costs to buy, and what you lose if you die with it.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px 12px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="budget" style="color: #a3adb2">Budget</label><input id="budget" type="text" value="{{btext}}" onChange="{{setBudget}}" style="width: 112px; height: 32px; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit"></div>
+<div role="group" aria-label="Kit" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{K.kinds}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+<sc-for list="{{K.segs}}" as="g" hint-placeholder-count="2"><div role="group" aria-label="{{g.label}}" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{g.items}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div></sc-for>
+<div style="display: flex; align-items: center; gap: 8px; margin-left: auto"><input id="add-item" type="text" list="kit-items" value="{{K.addValue}}" onInput="{{K.addItem}}" aria-label="Add an item" placeholder="Add an item" style="width: 170px; height: 32px; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit"><datalist id="kit-items"><sc-for list="{{K.extra}}" as="e" hint-placeholder-count="0"><option value="{{e}}"></option></sc-for></datalist></div>
+<div role="group" aria-label="Row height" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{denses}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none; margin-right: {{s.mr}}"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+</div>
+<div class="work">
+<div class="scroll">
+<table class="flips" style="font-size: {{fs}}">
+<thead><tr><th scope="col" style="width: 34%; color: #a3adb2">Item</th><th scope="col" style="width: 9%; color: #a3adb2">Amount</th><th scope="col" style="width: 11%; color: #a3adb2">Buy now</th><th scope="col" style="width: 11%; color: #a3adb2">If you wait</th><th scope="col" style="width: 9%; color: #a3adb2">7 days</th><th scope="col" style="width: 13%; color: #a3adb2">Total</th><th scope="col" style="width: 13%; color: #a3adb2">{{K.dieHead}}</th></tr></thead>
+<tbody>
+<sc-for list="{{K.rows}}" as="r" hint-placeholder-count="18">
+<tr style="height: {{rowH}}">
+<td><span style="display: flex; align-items: center; gap: 10px"><input type="checkbox" checked="{{r.have}}" onChange="{{r.toggle}}" aria-label="{{r.haveLabel}}" style="flex: none; width: 15px; height: 15px; margin: 0; accent-color: {{accent}}"><span style="font-weight: 500">{{r.n}}</span><span style="color: #a3adb2; font-size: 12px">{{r.slot}}</span></span></td>
+<td><input type="number" min="0" value="{{r.amt}}" onChange="{{r.setAmt}}" aria-label="{{r.amtLabel}}" style="width: 58px; height: 24px; padding: 0 6px; border: 1px solid #343c41; border-radius: 4px; background: #0b0d0e; color: #eceff0; font: inherit; text-align: right"></td>
+<td>{{r.now}}</td><td>{{r.wait}}</td><td style="color: #c3cbcf">{{r.wk}}</td><td>{{r.total}}</td><td style="color: {{r.dc}}">{{r.die}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<p style="margin: 0; padding: 16px; color: #a3adb2">{{K.note}}</p>
+</div>
+<aside class="panel" aria-label="This kit">
+<h2 style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600">{{K.name}}</h2>
+<p style="margin: 4px 0 14px; color: #c3cbcf">{{K.sub}}</p>
+<sc-if value="{{K.isPvp}}" hint-placeholder-val="{{true}}"><div role="img" aria-label="{{K.barAlt}}" style="display: flex; gap: 2px; height: 14px; margin-bottom: 6px"><span style="width: {{K.keptW}}; border-radius: 3px 0 0 3px; background: #b4c0c6"></span><span style="flex: 1; border-radius: 0 3px 3px 0; background: #ef6a56"></span></div><div style="display: flex; justify-content: space-between; color: #c3cbcf; font-size: 13px"><span>{{K.keptPct}}</span><span>{{K.lostPct}}</span></div></sc-if>
+<div style="margin: 12px 0 10px"><sc-for list="{{K.lines}}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<p style="margin: 0 0 18px; color: #c3cbcf">{{K.plan}}</p>
+<h3 style="margin: 0; font-size: 16px; font-weight: 600">{{K.buyHead}}</h3>
+<div style="margin: 4px 0 14px"><sc-for list="{{K.buy}}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<button type="button" onClick="{{K.add}}" disabled="{{K.noAdd}}" style="width: 100%; height: 40px; border: 0; border-radius: 6px; background: {{K.btnBg}}; color: {{K.btnFg}}; font-weight: 600">{{K.addText}}</button>
+</aside>
+</div>
+</sc-if>
+
+
+<!-- ========== Logic ========== -->
+<script>
+// Sample data
+const D = {"coffer": [{"id": 9666, "n": "Proselyte harness m", "c": "o", "g": 30644, "b": 15950, "can": 4, "H": [16995, 17706, 21420], "L": [15198, 15605, 15106], "p": [["Proselyte sallet", 3940, 323], ["Proselyte hauberk", 6835, 854], ["Proselyte cuisse", 5175, 844]], "v": 323, "s": ["Proselyte sallet", 323, 218, 70]}], "sets": [{"id": 13040, "n": "Saradomin armour set (lg)", "dir": "build", "set": [220576, 236072, 144, 69, 8], "p": [["Saradomin full helm", 36424, 38319, 69, 108, 8], ["Saradomin platebody", 49597, 50133, 49, 141, 8], ["Saradomin platelegs", 40324, 43121, 48, 132, 8], ["Saradomin kiteshield", 43611, 46147, 73, 115, 8]], "H": [223725, 225559, 224461], "L": [151574, 165974, 176203]}], "dec": [["Ranging potion", 3, 4, {"1": [173, 505, 557, 1004, 1413, 2000], "2": [171, 1003, 1057, 960, 5910, 2000], "3": [169, 1612, 1627, 33869, 166717, 2000], "4": [2444, 2281, 2329, 361377, 156399, 2000]}]], "nature": 139, "alch": [{"id": 11090, "n": "Phoenix necklace", "c": "j", "b": 1968, "a": 2430, "lim": 10000, "lv": 85280, "v": 204014, "f": 0, "H": [2036, 2031, 2101], "L": [1962, 1954, 1992]}], "kits": {"pvp": [[10828, "Helm of neitiznot", "Head", 38846, 37483, -0.2, 38113, 1, 1], [1712, "Amulet of glory(4)", "Neck", 12007, 11424, -1.1, 11552, 1, 0], [6568, "Obsidian cape", "Cape", 465734, 451001, 25.5, 454034, 1, 0], [4151, "Abyssal whip", "Weapon", 773417, 759489, 2.3, 741011, 1, 1], [6524, "Toktz-ket-xil", "Shield", 231986, 222912, 14.6, 225540, 1, 0], [2503, "Black d'hide body", "Body", 7186, 7119, -0.4, 6896, 1, 0], [1079, "Rune platelegs", "Legs", 37589, 37461, -0.9, 37534, 1, 0], [11118, "Combat bracelet(4)", "Hands", 12342, 11955, 0.2, 12133, 1, 0], [4131, "Rune boots", "Feet", 7517, 6989, 1.9, 6771, 1, 0], [6737, "Berserker ring", "Ring", 3394369, 3333836, 5.5, 3454789, 1, 0], [9243, "Diamond bolts (e)", "Ammo", 109, 106, -2, 107, 50, 0], [5698, "Dragon dagger(p++)", "Pack", 18140, 17286, -0.2, 17542, 1, 1], [9185, "Rune crossbow", "Pack", 9577, 9097, -0.4, 9481, 1, 0], [12695, "Super combat potion(4)", "Potion", 11164, 11029, 2.8, 11084, 1, 0], [6685, "Saradomin brew(4)", "Potion", 5133, 5058, -0.5, 5152, 2, 0], [3024, "Super restore(4)", "Potion", 8224, 8133, -0.6, 8206, 2, 0], [13441, "Anglerfish", "Food", 1324, 1300, 0.2, 1331, 14, 0], [3144, "Cooked karambwan", "Food", 331, 323, 8.1, 326, 5, 0], [8013, "Teleport to house", "Pack", 904, 895, -4, 891, 1, 0]], "raid": [[6585, "Amulet of fury", "Neck", 2395381, 2347447, 6.4, 2404775, 1, 0], [2503, "Black d'hide body", "Body", 7186, 7119, -0.4, 6896, 1, 0], [2497, "Black d'hide chaps", "Legs", 3671, 3388, 3.8, 3567, 1, 0], [12924, "Toxic blowpipe (empty)", "Weapon", 8776811, 8621599, 21.9, 9015741, 1, 0], [11840, "Dragon boots", "Feet", 186630, 182089, 1, 181377, 1, 0], [6737, "Berserker ring", "Ring", 3394369, 3333836, 5.5, 3454789, 1, 0], [9242, "Ruby bolts (e)", "Ammo", 194, 189, 7.5, 194, 150, 0], [13576, "Dragon warhammer", "Pack", 12889345, 12685815, 5.1, 13313509, 1, 0], [11889, "Zamorakian hasta", "Pack", 751312, 736439, -7.2, 744030, 1, 0], [21902, "Dragon crossbow", "Pack", 458566, 447769, 6.9, 467046, 1, 0], [2444, "Ranging potion(4)", "Potion", 2335, 2281, 15.3, 2335, 3, 0], [12695, "Super combat potion(4)", "Potion", 11164, 11029, 2.8, 11084, 1, 0], [27202, "Menaphite remedy(4)", "Potion", 2029, 1800, -4.1, 2029, 1, 0], [3024, "Super restore(4)", "Potion", 8224, 8133, -0.6, 8206, 5, 0], [6685, "Saradomin brew(4)", "Potion", 5133, 5058, -0.5, 5152, 6, 0], [13441, "Anglerfish", "Food", 1324, 1300, 0.2, 1331, 6, 0]]}, "extra": [[13652, "Dragon claws", "Pack", 34927364, 34412764, 9.3, 35166957, 1, 0], [4153, "Granite maul", "Pack", 64418, 62551, -8.3, 62105, 1, 0]]};
+
+  chart(f, W, H, period) {
+    const it = f.it || D.items[f.id], day = period === '24 hours', hi = day ? it.h : it.H, lo = day ? it.l : it.L, n = hi.length;
+    const x0 = 50, x1 = W - 76, yb = H - 24, all = [...hi, ...lo, f.buyN, f.sellN];
+    const min = Math.min(...all), max = Math.max(...all), y = (v) => 12 + (max - v) / (max - min || 1) * (yb - 20), x = (i) => x0 + i / (n - 1) * (x1 - x0);
+    const up = line(hi, x, y), dn = line(lo, x, y), sellY = y(f.sellN), buyY = y(f.buyN), push = Math.max(0, 15 - (buyY - sellY)) / 2;
+    const at = this.state.hover === null ? n - 1 : Math.min(this.state.hover, n - 1), when = new Date(1798840800000 - (n - 1 - at) * (day ? 1 : 4) * 3600e3);
+    return {
+      vb: '0 0 ' + W + ' ' + H, x0, x1, tx: x1 + 8, yb, xl: H - 6, hi: up, lo: dn, band: up + lo.map((v, i) => 'L' + x(n - 1 - i).toFixed(1) + ' ' + y(lo[n - 1 - i]).toFixed(1)).join('') + 'Z',
+      sellY, buyY, sellTy: sellY + 4 - push, buyTy: buyY + 4 + push, sellT: (f.top || 'Sell') + ' ' + short(f.sellN), buyT: (f.bottom || 'Buy') + ' ' + short(f.buyN),
+      ticks: [max, (max + min) / 2, min].map((v) => ({ y: y(v), ty: y(v) + 4, t: short(v) })), hx: x(at), ho: this.state.hover === null ? 0 : 0.5,
+      from: day ? 'Dec 31, 4 PM' : 'Dec 25', to: day ? 'Jan 1, 4 PM' : 'Jan 1', alt: 'What buyers paid and sellers got for ' + f.n + ' over ' + period + ', with the two offers marked',
+      keys: [{ c: '#4a86e8', t: f.k1 || 'Buyers pay', v: full(hi[at]) }, { c: '#c9437f', t: f.k2 || 'Sellers get', v: full(lo[at]) }],
+      when: this.state.hover === null ? '' : when.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric' }),
+      move: (e) => { const b = e.currentTarget.getBoundingClientRect(), p = ((e.clientX - b.left) / b.width * W - x0) / (x1 - x0); this.setState({ hover: Math.max(0, Math.min(n - 1, Math.round(p * (n - 1)))) }); },
+      leave: () => this.setState({ hover: null }),
+    };
+  }
+
+  seg(list, now, set) { return list.map(([v, t, extra]) => ({ t, on: now === v, pick: () => set(v), bg: now === v ? '#2d353a' : 'transparent', fg: now === v ? '#ffffff' : '#b6bfc4', w: 0, ...extra, mr: extra && extra.w ? '7px' : '0' })); }
+  coffer(S, set, accent, click, L) {
+    const all = D.coffer.map((x) => { const adds = Math.floor(x.g * 1.05), ret = adds / x.b - 1; return { ...x, adds, extra: adds - x.b, ret, pct: Math.round(ret * 100), room: Math.floor((1 - x.b / (x.g * 1.05)) * 100) }; }).sort((a, b) => b.ret - a.ret);
+    const q = S.q.trim().toLowerCase(), kind = (x, k = S.cKind) => k === 'all' || (k === 'sets') === !!x.p, pays = (x, min = S.cMin) => x.pct >= min;
+    let list = all.filter((x) => kind(x) && pays(x) && x.n.toLowerCase().includes(q));
+    if (S.cSort) { const { k, dir } = S.cSort; list = [...list].sort((a, b) => (k === 'n' ? a.n.localeCompare(b.n) : a[k] - b[k]) * dir); }
+    const cur = list.find((x) => x.id === S.cSel) || all.find((x) => x.id === S.cSel) || all[0], isSet = !!cur.p, count = Math.ceil(S.need / cur.adds), parts = cur.p || [[cur.n, cur.b]];
+    const inSlots = (id) => S.slots.some((x) => x && x.set === id), free = S.slots.map((x, i) => x ? -1 : i).filter((i) => i >= 0), fits = free.length >= parts.length, mine = inSlots(cur.id), noAdd = mine || !fits;
+    const rounds = Math.ceil(count / cur.can), thing = isSet ? (count === 1 ? 'set' : 'sets') : '', named = free.slice(0, parts.length).map((i) => i + 1), nums = named.length > 1 ? named.slice(0, -1).join(', ') + ' and ' + named[named.length - 1] : named[0];
+    return {
+      cRows: list.map((x) => {
+        const on = x.id === cur.id, slot = inSlots(x.id);
+        return { n: x.n, g: GLYPH[x.c], tag: slot ? 'In slots' : x.p ? x.p.length + ' parts' : '', tc: slot ? accent : '#a3adb2', pay: full(x.b), guide: full(x.g), adds: full(x.adds), extra: '+' + full(x.extra), ret: '+' + x.pct + '%', can: x.can, vol: full(x.v), bg: on ? '#22292d' : 'transparent', fg: on ? accent : '#eceff0', pick: () => set({ cSel: x.id, hover: null }) };
+      }),
+      cHeads: [['Item', 'n', '27%'], ['You pay', 'b', '10%'], ['Guide price', 'g', '10%'], ['Coffer adds', 'adds', '11%'], ['Extra, each', 'extra', '11%'], ['Return', 'ret', '9%'], ['Traded in 24h', 'v', '12%'], ['Buys in 4h', 'can', '10%']].map(([t, k, w]) => { const on = k && S.cSort && S.cSort.k === k, first = k === 'n' || k === 'b' ? 1 : -1; return { t, w, fg: on ? '#ffffff' : '#a3adb2', arrow: on ? (S.cSort.dir < 0 ? '↓' : '↑') : '', aria: on ? (S.cSort.dir < 0 ? 'descending' : 'ascending') : 'none', info: k === 'can', sort: () => k && set({ cSort: !on ? { k, dir: first } : S.cSort.dir === first ? { k, dir: -first } : null }) }; }),
+      tip: {
+        on: S.tip, c: S.tip ? accent : '#a3adb2', show: () => set({ tip: true }), hide: () => set({ tip: false }), toggle: () => set({ tip: true }), key: (e) => { if (e.key === 'Escape') set({ tip: false }); },
+        name: isSet ? cur.s[0] + ', the slowest part' : cur.s[0],
+        lines: [['Traded in 24 hours', full(cur.s[1])], ['Sold at your lower price', full(cur.s[2])], ['That’s every 4 hours', full(cur.s[2] / 6)], ['Your share, about 1 in 8', full(Math.floor(cur.s[2] / 48))], ['Buy limit, every 4 hours', cur.s[3] === null ? 'Not known' : full(cur.s[3])], ['You can buy the smaller one', full(cur.can)]].map(([k, v], i) => ({ k, v, c: i === 5 ? '#eceff0' : '#c3cbcf', w: i === 5 ? 600 : 400, bt: i === 5 ? '1px solid #3a4348' : '0', mt: i === 5 ? '6px' : '0' })),
+      },
+      kinds: this.seg([['all', 'All'], ['sets', 'Sets'], ['single', 'Single items']].map(([k, t]) => [k, t + ' ' + all.filter((x) => kind(x, k) && pays(x)).length]), S.cKind, (v) => set({ cKind: v })),
+      cReturns: this.seg([[0, 'Any return'], [25, '25% or more'], [50, '50% or more']].map(([m, t]) => [m, t]), S.cMin, (v) => set({ cMin: v })),
+      cNote: (list.length ? '' : 'Nothing matches. Clear the name filter, or pick a lower return. ') + 'For sets, the trade count is for the part that trades least. One update can move a guide price by up to 20%. 8 more items are left out because they trade too rarely, and 7 because Death only takes items worth 10,000 gp or more.',
+      c: {
+        ...this.chart({ id: cur.id, n: isSet ? 'the parts of ' + cur.n : cur.n, it: cur, sellN: cur.adds, buyN: cur.b, top: 'Adds', bottom: 'Pay' }, 332, 150, '7 days'), n: cur.n, isSet,
+        room: 'Worth it unless the guide price drops more than ' + cur.room + '% before you hand it in.',
+        lines: [L('Coffer adds, 105% of ' + full(cur.g), full(cur.adds)), L(isSet ? 'You pay for ' + parts.length + ' parts' : 'You pay', '−' + full(cur.b)), L('Extra, each', full(cur.extra), true), L('Extra on ' + full(count) + (thing ? ' ' + thing : ''), '+' + full(cur.extra * count), true, true)],
+        plan: full(count) + ' ' + (thing || 'of these') + (count === 1 ? ' covers ' : ' cover ') + full(S.need) + ' gp of fees and cost' + (count === 1 ? 's ' : ' ') + 'you ' + full(cur.b * count) + '. Buying takes about ' + (rounds * 4 < 48 ? rounds * 4 + ' hours' : Math.round(rounds / 6) + ' days') + '.',
+        noAdd, btnBg: noAdd ? '#2d353a' : accent, btnFg: noAdd ? '#c3cbcf' : '#14110a',
+        addText: mine ? 'In your slots' : !fits ? 'Needs ' + parts.length + ' free slots' : isSet ? 'Add parts to slots ' + nums : 'Add to slot ' + nums,
+        add: () => { if (noAdd) return; const slots = [...S.slots]; parts.forEach(([n, b], i) => { slots[free[i]] = { id: 0, set: cur.id, n, offer: full(count) + ' at ' + full(b), cost: count * b, profit: 0, label: 'For the coffer' }; }); set({ slots }); },
+        step1: isSet ? 'On the Grand Exchange, buy one of each per set:' : 'Buy it on the Grand Exchange.', parts: isSet ? cur.p.map(([n, b, t]) => ({ n, v: full(b), t: full(t) + ' traded' })) : [],
+      },
+    };
+  }
+  // ---------- Shared by the item set and decanting pages ----------
+  toolHeads(cols, S, set) { return cols.map(([t, k, w, info]) => { const on = S.tSort && S.tSort.v === S.view && S.tSort.k === k, first = k === 'n' || k === 'pay' || k === 'dirT' || k === 'from' || k === 'to' || k === 'c' ? 1 : -1; return { t, w, info: !!info, fg: on ? '#ffffff' : '#a3adb2', arrow: on ? (S.tSort.dir < 0 ? '↓' : '↑') : '', aria: on ? (S.tSort.dir < 0 ? 'descending' : 'ascending') : 'none', sort: () => set({ tSort: !on ? { v: S.view, k, dir: first } : S.tSort.dir === first ? { v: S.view, k, dir: -first } : null }) }; }); }
+  toolSort(list, S) { if (!S.tSort || S.tSort.v !== S.view) return list; const { k, dir } = S.tSort; return [...list].sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k]) : a[k] - b[k]) * dir); }
+  toolTip(S, set, accent, why, name, lines, title) { const n = lines.length - 1; return { title: title || 'Why so few?', on: S.tip, c: S.tip ? accent : '#a3adb2', show: () => set({ tip: true }), hide: () => set({ tip: false }), toggle: () => set({ tip: true }), key: (e) => { if (e.key === 'Escape') set({ tip: false }); }, why, name, lines: lines.map(([k, v], i) => ({ k, v: typeof v === 'number' ? full(v) : v, c: i === n ? '#eceff0' : '#c3cbcf', w: i === n ? 600 : 400, bt: i === n ? '1px solid #3a4348' : '0', mt: i === n ? '6px' : '0' })) }; }
+  // Puts offers in the first free slots, and says what the button should say
+  toolSlots(S, set, accent, key, offers, word, count) {
+    const free = S.slots.map((x, i) => x ? -1 : i).filter((i) => i >= 0), mine = S.slots.some((x) => x && x.set === key), noAdd = mine || !count || free.length < offers.length, at = free.slice(0, offers.length).map((i) => i + 1);
+    const nums = at.length > 1 ? 'slots ' + at.slice(0, -1).join(', ') + ' and ' + at[at.length - 1] : 'slot ' + at[0];
+    return { noAdd, btnBg: noAdd ? '#2d353a' : accent, btnFg: noAdd ? '#c3cbcf' : '#14110a', addText: mine ? 'In your slots' : !count ? 'Not enough gold left' : noAdd ? 'Needs ' + offers.length + ' free slot' + (offers.length > 1 ? 's' : '') : word + ' to ' + nums, add: () => { if (noAdd) return; const slots = [...S.slots]; offers.forEach((o, i) => { slots[free[i]] = { id: 0, set: key, ...o }; }); set({ slots }); } };
+  }
+  // The budget, less what's in the slots already
+  goldLeft(S, key) { return Math.max(0, S.budget - S.slots.reduce((a, x) => a + (x && x.set !== key ? x.cost : 0), 0)); }
+  cells(list) { return list.map(([t, good]) => ({ t, c: good ? '#6cc47c' : '#eceff0', w: good === 1 ? 600 : 400 })); }
+
+  sets(S, set, accent, L) {
+    let poor = 0;
+    const every = D.sets.map((x) => {
+      const [sb, ss, shv, slv, slim] = x.set, build = x.dir === 'build', sumBuy = x.p.reduce((a, q) => a + q[1], 0), sumSell = x.p.reduce((a, q) => a + q[2], 0), cut = build ? tax(ss) : x.p.reduce((a, q) => a + tax(q[2]), 0);
+      const pay = build ? sumBuy : sb, sells = build ? ss : sumSell, get = sells - cut, keep = get - pay;
+      const steps = build ? [...x.p.map((q) => ({ n: 'Buying the ' + q[0], t: q[4], lim: q[5] ? q[5] * 6 : null })), { n: 'Selling the set', t: shv, lim: null }] : [{ n: 'Buying the set', t: slv, lim: slim ? slim * 6 : null }, ...x.p.map((q) => ({ n: 'Selling the ' + q[0], t: q[3], lim: null }))];
+      const can = (z) => Math.min(z.t / 8, z.lim ?? 1e12), slow = steps.reduce((a, z) => can(z) < can(a) ? z : a), most = Math.floor(can(slow)), afford = Math.floor(this.goldLeft(S, 's' + x.id) / pay), day = Math.min(most, afford);
+      if (afford < 1) poor++;
+      return { ...x, build, dirT: build ? 'Build' : 'Split', pay, sells, cut, get, keep, ret: keep / pay, pct: Math.round(keep / pay * 100), vol: shv + slv, slow, most, afford, day, tot: keep * day, room: Math.floor((1 - pay / get) * 100) };
+    }).sort((a, b) => b.tot - a.tot), all = every.filter((x) => x.day >= 1);
+    const q = S.q.trim().toLowerCase(), kind = (x, k = S.sKind) => k === 'all' || (k === 'build') === x.build, list = this.toolSort(all.filter((x) => kind(x) && x.pct >= S.sMin && x.n.toLowerCase().includes(q)), S);
+    const cur = list.find((x) => x.id === S.sSel) || all.find((x) => x.id === S.sSel) || list[0] || all[0] || every[0], key = 's' + cur.id, N = cur.p.length, sets = cur.day === 1 ? '1 set' : full(cur.day) + ' sets';
+    const offers = cur.build ? cur.p.map((z) => ({ n: z[0], offer: full(cur.day) + ' at ' + full(z[1]), cost: z[1] * cur.day, profit: cur.tot / N, label: 'Part of +' + short(cur.tot) })) : [{ n: cur.n, offer: full(cur.day) + ' at ' + full(cur.pay), cost: cur.pay * cur.day, profit: cur.tot }];
+    return {
+      title: 'Item sets', intro: 'Buy the parts, have a clerk make the set for free, and sell it for more. Splitting a set can pay too. Prices from Jan 1, 6:00 PM.',
+      segs: [
+        { label: 'Build or split', items: this.seg([['all', 'All'], ['build', 'Build'], ['split', 'Split']].map(([k, t]) => [k, t + ' ' + all.filter((x) => kind(x, k) && x.pct >= S.sMin).length]), S.sKind, (v) => set({ sKind: v })) },
+        { label: 'Return', items: this.seg([[0, 'Any return'], [5, '5% or more'], [10, '10% or more']], S.sMin, (v) => set({ sMin: v })) },
+      ],
+      heads: this.toolHeads([['Set', 'n', '25%'], ['Do this', 'dirT', '8%'], ['You pay', 'pay', '11%'], ['You get', 'get', '11%'], ['Keep, each', 'keep', '10%'], ['Return', 'ret', '8%'], ['Traded in 24h', 'vol', '10%'], ['Sets a day', 'day', '9%', 1], ['In a day', 'tot', '9%']], S, set),
+      rows: list.map((x) => { const on = x.id === cur.id; return { n: x.n, g: GLYPH.o, tag: S.slots.some((z) => z && z.set === 's' + x.id) ? 'In slots' : '', bg: on ? '#22292d' : 'transparent', fg: on ? accent : '#eceff0', pick: () => set({ sSel: x.id, hover: null }), cells: this.cells([[x.dirT], [full(x.pay)], [full(x.get)], ['+' + full(x.keep), 2], ['+' + x.pct + '%'], [full(x.vol)], [full(x.day)], ['+' + full(x.tot), 1]]) }; }),
+      tip: this.toolTip(S, set, accent, 'You have to buy every part, then find a buyer for the set. The slowest of those sets the pace.', cur.slow.n + ' is slowest', [['Traded at your price, 24 hours', cur.slow.t], ['Your share, about 1 in 8', Math.floor(cur.slow.t / 8)], ...(cur.slow.lim ? [['Buy limit, in a day', cur.slow.lim]] : []), ['Your gold left buys', cur.afford], ['You can do the smallest', cur.day]]),
+      note: (list.length ? '' : !all.length ? 'Nothing fits the gold you have left. Raise your budget, or empty a slot. ' : 'Nothing matches. Clear the name filter, or pick another kind or a lower return. ') + '“You get” is after the 2% tax. ' + (poor ? poor + (poor === 1 ? ' set costs' : ' sets cost') + ' more than the gold you have left. ' : '') + 'Also left out: 11 that trade too rarely, 4 selling for over 30% more than usual, and 2 that lose money.',
+      p: {
+        ...this.chart({ id: cur.id, n: cur.n, it: cur, sellN: cur.get, buyN: cur.pay, top: 'Get', bottom: 'Pay', k1: cur.build ? 'Set sells for' : 'Set costs', k2: cur.build ? 'Parts cost' : 'Parts sell for' }, 332, 150, '7 days'), hasLine: true, n: cur.n,
+        room: 'Worth it unless ' + (cur.build ? 'the set’s price drops' : 'the parts drop') + ' more than ' + cur.room + '% before you sell.',
+        lines: [L(cur.build ? 'Set sells at' : 'Parts sell for', full(cur.sells)), L('2% tax', '−' + full(cur.cut)), L(cur.build ? 'You pay for ' + N + ' parts' : 'You pay for the set', '−' + full(cur.pay)), L('You keep, each', full(cur.keep), true), L('On ' + sets + ' a day', '+' + full(cur.tot), true, true)],
+        plan: (cur.day === 1 ? '1 set needs ' : full(cur.day) + ' sets need ') + full(cur.pay * cur.day) + ' gp.' + (cur.afford < cur.most ? ' With more gold you could do ' + full(cur.most) + '.' : ''),
+        ...this.toolSlots(S, set, accent, key, offers, cur.build ? 'Add parts' : 'Add', cur.day),
+        steps: cur.build ? [{ t: 'On the Grand Exchange, buy one of each per set:', parts: cur.p.map((z) => ({ n: z[0], t: '', v: full(z[1]) })) }, { t: 'Ask a clerk there to make the set for free.', parts: [] }, { t: 'Sell the set for ' + full(cur.sells) + '.', parts: [] }] : [{ t: 'Buy the set for ' + full(cur.pay) + '.', parts: [] }, { t: 'Ask a clerk there to split it for free.', parts: [] }, { t: 'Sell each part:', parts: cur.p.map((z) => ({ n: z[0], t: '', v: full(z[2]) })) }],
+      },
+    };
+  }
+
+  decant(S, set, accent, L) {
+    const gcd = (a, b) => b ? gcd(b, a % b) : a, one = (n) => n < 100 ? n.toFixed(1) : full(n);
+    const every = D.dec.map(([n, a, b, d]) => {
+      const A = d[a], B = d[b], cut = tax(B[2], B[0]), net = B[2] - cut, k = b / gcd(a, b), buyShare = Math.floor(A[4] / 48), lim = A[5], sellShare = Math.floor(B[3] / 48 * b / a), afford = Math.floor(this.goldLeft(S, 'd' + n) / A[1]);
+      const count = Math.floor(Math.min(buyShare, lim ?? 1e12, sellShare, afford) / k) * k, made = count * a / b, vials = Math.max(0, made - count) * 5, pay = count * A[1], tot = made * net - pay - vials;
+      return { n, a, b, d, id: n, from: a + '-dose', to: b + '-dose', buy: A[1], sell: B[2], cut, net, count, made, vials, pay, tot, c: A[1] / a, s: net / b, keep: count ? tot / (count * a) : 0, ret: pay ? tot / pay : 0, pct: pay ? tot / pay * 100 : 0, buyShare, lim, sellShare, afford, room: count ? Math.floor((1 - (pay + vials) / (made * net)) * 1000) / 10 : 0 };
+    }).sort((p, q) => q.tot - p.tot), all = every.filter((x) => x.count > 0 && x.tot > 0);
+    const q = S.q.trim().toLowerCase(), kind = (x, k = S.dKind) => k === 'all' || (k === 'up') === x.b > x.a, list = this.toolSort(all.filter((x) => kind(x) && x.tot >= S.dMin && x.n.toLowerCase().includes(q)), S);
+    const cur = list.find((x) => x.n === S.dSel) || all.find((x) => x.n === S.dSel) || list[0] || all[0] || every[0], key = 'd' + cur.n, doses = [1, 2, 3, 4].filter((k) => cur.d[k]), val = (k) => k === cur.b ? cur.s : cur.d[k][1] / k, lo = Math.min(...doses.map(val)), hi = Math.max(...doses.map(val));
+    const least = doses.reduce((x, k) => cur.d[k][1] / k < cur.d[x][1] / x ? k : x), cheaper = least !== cur.a && cur.d[least][4] * least < cur.d[cur.a][4] * cur.a ? ' A dose costs less in ' + least + '-dose potions, but fewer of those trade.' : '';
+    const pc = (n) => '+' + (n < 10 ? n.toFixed(1) : Math.round(n)) + '%';
+    return {
+      title: 'Decanting', intro: 'Buy a potion where each dose is cheap, have Bob Barter change its size, and sell it where each dose costs more. Prices from Jan 1, 6:00 PM.',
+      segs: [
+        { label: 'Bigger or smaller', items: this.seg([['all', 'All'], ['up', 'Make bigger'], ['down', 'Make smaller']].map(([k, t]) => [k, t + ' ' + all.filter((x) => kind(x, k) && x.tot >= S.dMin).length]), S.dKind, (v) => set({ dKind: v })) },
+        { label: 'Profit in 4 hours', items: this.seg([[0, 'Any profit'], [5e4, '50K or more'], [1e5, '100K or more']], S.dMin, (v) => set({ dMin: v })) },
+      ],
+      heads: this.toolHeads([['Potion', 'n', '24%'], ['Buy', 'from', '8%'], ['Sell as', 'to', '8%'], ['Dose costs', 'c', '11%'], ['Dose sells', 's', '11%'], ['Keep, a dose', 'keep', '11%'], ['Return', 'ret', '8%'], ['Buys in 4h', 'count', '10%', 1], ['In 4 hours', 'tot', '10%']], S, set),
+      rows: list.map((x) => { const on = x.n === cur.n; return { n: x.n, g: GLYPH.p, tag: S.slots.some((z) => z && z.set === 'd' + x.n) ? 'In slots' : '', bg: on ? '#22292d' : 'transparent', fg: on ? accent : '#eceff0', pick: () => set({ dSel: x.n, hover: null }), cells: this.cells([[x.from], [x.to], [one(x.c)], [one(x.s)], ['+' + one(x.keep), 2], [pc(x.pct)], [full(x.count)], ['+' + full(x.tot), 1]]) }; }),
+      tip: this.toolTip(S, set, accent, 'You only get some of what trades, and you have to sell what you make.', cur.n + ', in ' + cur.from + ' potions', [['Your share of buying, 1 in 8', cur.buyShare], ['Buy limit, every 4 hours', cur.lim === null ? 'Not known' : cur.lim], ['Your share of selling, 1 in 8', cur.sellShare], ['Your gold left buys', cur.afford], ['You can do the smallest', cur.count]]),
+      note: (list.length ? '' : !all.length ? 'Nothing fits the gold you have left. Raise your budget, or empty a slot. ' : 'Nothing matches. Clear the name filter, or pick another size or a lower profit. ') + '“Dose sells” is after the 2% tax. Bob Barter stands at the Grand Exchange. He works for free, and charges 5 gp for each vial you’re short.',
+      p: {
+        n: cur.n, room: 'Worth it unless the ' + cur.to + ' price drops more than ' + cur.room + '% before you sell.', hasDots: true, dh: doses.length * 28 + 6, dalt: 'Price of one dose by potion size, in gp',
+        dots: doses.map((k, i) => { const v = val(k), use = k === cur.a || k === cur.b; return { k: k + '-dose' + (k === cur.a ? ', buy' : k === cur.b ? ', sell' : ''), y: i * 28 + 15, ty: i * 28 + 19, x: (98 + (v - lo) / (hi - lo || 1) * 158).toFixed(1), r: use ? 6 : 4, c: use ? accent : '#7d8a91', fg: use ? '#eceff0' : '#a3adb2', v: one(v) }; }),
+        lines: [L('Sell ' + full(cur.made) + ' at ' + full(cur.sell), full(cur.made * cur.sell)), L(cur.cut ? '2% tax' : 'Tax (this potion has none)', cur.cut ? '−' + full(cur.made * cur.cut) : '0'), L('Buy ' + full(cur.count) + ' at ' + full(cur.buy), '−' + full(cur.pay)), ...(cur.vials ? [L(full(cur.made - cur.count) + ' extra vials', '−' + full(cur.vials))] : []), L('You keep, each dose', one(cur.keep), true), L('In 4 hours', '+' + full(cur.tot), true, true)],
+        plan: 'You need ' + full(cur.pay) + ' gp to start.' + cheaper,
+        ...this.toolSlots(S, set, accent, key, [{ n: cur.n + '(' + cur.a + ')', offer: full(cur.count) + ' at ' + full(cur.buy), cost: cur.pay, profit: cur.tot }], 'Add', cur.count),
+        steps: [{ t: 'Buy ' + full(cur.count) + ' ' + cur.n + '(' + cur.a + ').', parts: [] }, { t: 'Ask Bob Barter to make them ' + cur.to + '. He takes noted potions.', parts: [] }, { t: 'Sell the ' + full(cur.made) + ' ' + cur.n + '(' + cur.b + ') you get.', parts: [] }],
+      },
+    };
+  }
+
+  alch(S, set, accent, L) {
+    const rune = D.nature, CASTS = 1200, XP = 65;
+    const every = D.alch.map((x) => {
+      const keep = x.a - x.b - rune, share = Math.floor(x.lv / 48), buys = Math.min(share, x.lim ?? 1e12), afford = Math.floor(this.goldLeft(S, 'a' + x.id) / (x.b + rune)), casts = Math.min(CASTS, buys, afford);
+      return { ...x, keep, ret: keep / (x.b + rune), pct: keep / (x.b + rune) * 100, share, buys, afford, casts, tot: keep * casts };
+    }).sort((p, q) => q.tot - p.tot), all = every.filter((x) => x.casts > 0);
+    const q = S.q.trim().toLowerCase(), kind = (x, k = S.aKind) => k === 'all' || !!x.f, list = this.toolSort(all.filter((x) => kind(x) && x.tot >= S.aMin && x.n.toLowerCase().includes(q)), S);
+    const cur = list.find((x) => x.id === S.aSel) || all.find((x) => x.id === S.aSel) || list[0] || all[0] || every[0], key = 'a' + cur.id, most = cur.a - rune, mins = Math.round(cur.casts / CASTS * 60), hours = cur.share ? Math.round(cur.casts / (cur.share / 4)) : 0;
+    const pc = (n) => '+' + (n < 10 ? n.toFixed(1) : Math.round(n)) + '%';
+    return {
+      title: 'Alching', intro: 'Buy an item and turn it into gold with High Alchemy. There’s no buyer to find and no tax. Prices from Jan 1, 6:00 PM.',
+      segs: [
+        { label: 'Members or free', items: this.seg([['all', 'All'], ['f2p', 'Free-to-play']].map(([k, t]) => [k, t + ' ' + all.filter((x) => kind(x, k) && x.tot >= S.aMin).length]), S.aKind, (v) => set({ aKind: v })) },
+        { label: 'Profit in an hour', items: this.seg([[0, 'Any profit'], [5e4, '50K or more'], [1e5, '100K or more']], S.aMin, (v) => set({ aMin: v })) },
+      ],
+      heads: this.toolHeads([['Item', 'n', '28%'], ['You pay', 'b', '10%'], ['Alch pays', 'a', '10%'], ['Keep, a cast', 'keep', '11%'], ['Return', 'ret', '9%'], ['Buys in 4h', 'buys', '10%'], ['Casts an hour', 'casts', '12%', 1], ['In an hour', 'tot', '10%']], S, set),
+      rows: list.map((x) => { const on = x.id === cur.id; return { n: x.n, g: GLYPH[x.c], tag: S.slots.some((z) => z && z.set === 'a' + x.id) ? 'In slots' : '', bg: on ? '#22292d' : 'transparent', fg: on ? accent : '#eceff0', pick: () => set({ aSel: x.id, hover: null }), cells: this.cells([[full(x.b)], [full(x.a)], ['+' + full(x.keep), 2], [pc(x.pct)], [full(x.buys)], [full(x.casts)], ['+' + full(x.tot), 1]]) }; }),
+      tip: this.toolTip(S, set, accent, 'A cast takes 3 seconds, so you can fit about 1,200 in an hour. You also have to be able to buy that many.', cur.n, [['Casts that fit in an hour', CASTS], ['Your share of buying, 1 in 8', cur.share], ['Buy limit, every 4 hours', cur.lim === null ? 'Not known' : cur.lim], ['Your gold left buys', cur.afford], ['You can do the smallest', cur.casts]], 'How many can I cast?'),
+      note: (list.length ? '' : !all.length ? 'Nothing fits the gold you have left. Raise your budget, or empty a slot. ' : 'Nothing matches. Clear the name filter, or pick a lower profit. ') + '“Keep” is after one nature rune, at ' + rune + ' gp. It assumes you hold a fire staff, so fire runes are free. You need 55 Magic.',
+      p: {
+        ...this.chart({ id: cur.id, n: cur.n, it: cur, sellN: most, buyN: cur.b, top: 'Max', bottom: 'Pay' }, 332, 150, '7 days'), hasLine: true, n: cur.n,
+        room: 'Worth it if you pay less than ' + full(most) + '. The spell always pays ' + full(cur.a) + '.',
+        lines: [L('Alch pays', full(cur.a)), L('You pay', '−' + full(cur.b)), L('Nature rune', '−' + full(rune)), L('You keep, each cast', full(cur.keep), true), L(cur.casts < CASTS ? 'On ' + full(cur.casts) + (cur.casts === 1 ? ' cast' : ' casts') : 'In an hour', '+' + full(cur.tot), true, true)],
+        plan: 'You need ' + full((cur.b + rune) * cur.casts) + ' gp to start. Buying takes ' + (hours < 1 ? 'under an hour' : 'about ' + hours + (hours === 1 ? ' hour' : ' hours')) + '. ' + (cur.casts < CASTS ? 'Casting takes about ' + (mins < 1 ? 'a minute' : mins === 1 ? '1 minute' : mins + ' minutes') + ' and gives ' : 'You also get ') + full(cur.casts * XP) + ' Magic XP.',
+        ...this.toolSlots(S, set, accent, key, [{ n: cur.n, offer: full(cur.casts) + ' at ' + full(cur.b), cost: cur.b * cur.casts, profit: cur.tot }, { n: 'Nature rune', offer: full(cur.casts) + ' at ' + full(rune), cost: rune * cur.casts, profit: 0, label: 'For alching' }], 'Add both', cur.casts),
+        steps: [{ t: 'Buy ' + full(cur.casts) + ' of each:', parts: [{ n: cur.n, t: '', v: full(cur.b) }, { n: 'Nature rune', t: '', v: full(rune) }] }, { t: 'Take them out as notes, to carry them all.', parts: [] }, { t: 'Hold a fire staff and cast High Alchemy.', parts: [] }],
+      },
+    };
+  }
+
+  kit(S, set, accent, L) {
+    const pvp = S.kit === 'pvp', rows = S.kits[S.kit].map(([id, n, slot, now, wait, wk, guide, amt, have]) => ({ id, n, slot, now, wait, wk, guide, amt, have })), put = (list) => set({ kits: { ...S.kits, [S.kit]: list } }), raw = S.kits[S.kit];
+    const keepN = (pvp && S.skull ? 0 : 3) + (S.protect ? 1 : 0); let left = keepN; const kept = new Map();
+    [...rows].sort((a, b) => b.guide - a.guide).forEach((x) => { const k = Math.min(left, x.amt); if (k > 0) { kept.set(x.id, k); left -= k; } });
+    const fee = (x) => x.guide < 1e5 ? 0 : x.guide < 1e6 ? 1000 : x.guide < 1e7 ? 10000 : 100000, worth = rows.reduce((a, x) => a + x.now * x.amt, 0), keptV = rows.reduce((a, x) => a + x.now * (kept.get(x.id) || 0), 0), lost = worth - keptV;
+    const fees = Math.min(5e5, rows.reduce((a, x) => a + fee(x) * (x.amt - (kept.get(x.id) || 0)), 0)) * (S.early ? 0.25 : 1), supply = (x) => x.slot === 'Food' || x.slot === 'Potion' || x.slot === 'Ammo', supplies = rows.filter(supply).reduce((a, x) => a + x.now * x.amt, 0);
+    const names = [...kept.keys()].map((id) => rows.find((x) => x.id === id).n), and = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+    const inSlots = (x) => S.slots.some((z) => z && z.set === 'k' + S.kit + x.id), missing = rows.filter((x) => !x.have), todo = missing.filter((x) => !inSlots(x)).sort((a, b) => b.wait * b.amt - a.wait * a.amt), free = S.slots.map((x, i) => x ? -1 : i).filter((i) => i >= 0), m = Math.min(free.length, todo.length), noAdd = m < 1;
+    const sum = (k) => missing.reduce((a, x) => a + x[k] * x.amt, 0), red = (l) => ({ ...l, c: '#f0806e' }), deaths = lost > 0 ? Math.floor(S.budget / lost) : 0, where = m ? free.slice(0, m).map((i) => i + 1) : [], run = where.length > 2 && where[where.length - 1] - where[0] === where.length - 1;
+    const seg = (label, list, now, k) => ({ label, items: this.seg(list, now, (v) => set({ [k]: v })) });
+    return {
+      isPvp: pvp, name: pvp ? 'Whip and dagger' : 'Fractured Archive starter', dieHead: pvp ? 'If you die' : 'Fee if you wipe',
+      kinds: this.seg([['pvp', 'PvP kit'], ['raid', 'Raid kit']], S.kit, (v) => set({ kit: v })),
+      segs: [...(pvp ? [seg('Skull', [[true, 'Skulled'], [false, 'Not skulled']], S.skull, 'skull')] : [seg('Raids cleared', [[true, 'Under 5 clears'], [false, '5 or more']], S.early, 'early')]), seg('Protect Item', [[true, 'Protect Item on'], [false, 'Off']], S.protect, 'protect')],
+      extra: D.extra.filter((x) => !raw.some((y) => y[0] === x[0])).map((x) => x[1]), addValue: S.addValue,
+      addItem: (e) => { const t = e.target.value, x = D.extra.find((y) => y[1].toLowerCase() === t.trim().toLowerCase()); if (x && !raw.some((y) => y[0] === x[0])) set({ addValue: '', kits: { ...S.kits, [S.kit]: [...raw, x] } }); else set({ addValue: t }); },
+      rows: rows.map((x, i) => {
+        const k = kept.get(x.id) || 0, f = fee(x) * (S.early ? 0.25 : 1);
+        return { n: x.n, slot: x.slot, have: !!x.have, haveLabel: 'I have ' + x.n, amtLabel: 'Amount of ' + x.n, amt: x.amt, now: full(x.now), wait: full(x.wait), wk: (x.wk > 0 ? '+' : x.wk < 0 ? '−' : '') + Math.abs(x.wk).toFixed(1) + '%', total: full(x.now * x.amt), die: k ? (x.amt > k ? 'You keep ' + k : 'You keep it') : pvp ? 'Lost' : f ? full(f) : 'Free', dc: k ? '#eceff0' : pvp ? '#f0806e' : '#c3cbcf',
+          toggle: () => put(raw.map((y, j) => j === i ? [...y.slice(0, 8), y[8] ? 0 : 1] : y)), setAmt: (e) => { const v = Math.max(0, Math.floor(Number(e.target.value) || 0)); put(v ? raw.map((y, j) => j === i ? [...y.slice(0, 7), v, y[8]] : y) : raw.filter((_, j) => j !== i)); } };
+      }),
+      note: 'Tick what you already have. Set an amount to 0 to take an item out. ' + (pvp ? 'You keep the items with the highest guide price. ' : '') + 'Items you can’t trade aren’t counted, and some cost gp to repair.',
+      sub: pvp ? (names.length ? 'You keep the ' + and(names) + '. Your killer gets the rest.' : 'You keep nothing. Your killer gets it all.') : 'You keep the ' + and(names) + '. If the whole team dies, you pay to get the rest back.',
+      keptW: (worth ? keptV / worth * 100 : 0).toFixed(1) + '%', keptPct: 'You keep ' + Math.round(worth ? keptV / worth * 100 : 0) + '%', lostPct: 'You lose ' + Math.round(worth ? lost / worth * 100 : 0) + '%', barAlt: 'How much of the kit you keep and lose',
+      lines: pvp ? [L('Kit is worth', full(worth)), L('You keep', keptV ? '−' + full(keptV) : '0'), red(L('You lose if you die', full(lost), true, true))] : [L('Gear is worth', full(worth - supplies)), L('Supplies, each raid', full(supplies), true), red(L('Fee if your team wipes', full(fees), true, true))],
+      plan: pvp ? (deaths ? 'Your ' + short(S.budget) + ' budget covers ' + deaths + (deaths === 1 ? ' death' : ' deaths') + ' like this.' : 'Your ' + short(S.budget) + ' budget doesn’t cover one death like this.') : (supplies ? 'Your ' + short(S.budget) + ' budget covers supplies for ' + full(Math.floor(S.budget / supplies)) + ' raids. ' : '') + (S.early ? 'The fee is 75% lower until you’ve cleared the raid 5 times.' : 'The most you can pay is 500,000 gp.'),
+      buyHead: missing.length ? 'Still to buy: ' + missing.length + (missing.length === 1 ? ' item' : ' items') : 'You have it all',
+      buy: [L('Buy it all now', full(sum('now'))), L('Wait for lower offers', full(sum('wait'))), L('Waiting saves', full(sum('now') - sum('wait')), true)],
+      noAdd, btnBg: noAdd ? '#2d353a' : accent, btnFg: noAdd ? '#c3cbcf' : '#14110a',
+      addText: !missing.length ? 'Nothing left to buy' : !todo.length ? 'All in your slots' : !free.length ? 'No free slots' : 'Add ' + m + (m < todo.length ? ' of ' + todo.length : '') + ' to ' + (where.length === 1 ? 'slot ' + where[0] : run ? 'slots ' + where[0] + ' to ' + where[where.length - 1] : 'slots ' + and(where)),
+      add: () => { if (noAdd) return; const slots = [...S.slots]; todo.slice(0, m).forEach((x, i) => { slots[free[i]] = { id: 0, set: 'k' + S.kit + x.id, n: x.n, offer: full(x.amt) + ' at ' + full(x.wait), cost: x.wait * x.amt, profit: 0, label: 'For your kit' }; }); set({ slots }); },
+    };
+  }
+
+</script>

@@ -13,16 +13,26 @@ Written on January 2, 2027, while other work was going on in `src/` and `client/
 | `3-tour.png` | Step 2 of the tour |
 | `4-test-results.png` | How past flips did |
 | `mockup-source.html` | Exact sizes, colours and words, with 3 sample flips. Read it, but don't open it: it needs a runtime that isn't in this repo. |
+| [`tools.md`](tools.md) | The plan for five more pages: Alching, Item sets, Decanting, Death's Coffer and Kit costs |
 
 The pictures use prices from January 1. Their small item drawings are stand-ins for the wiki icons the site already uses.
 
 ## Decisions
 
 - Clicking a row opens a panel on the right, and the table stays in view. "Full page" in the panel opens the item page.
-- The new front end is React, Vite and TypeScript, in a new `web/` folder.
+- The new front end is built with Vite and React. See "Stack".
 - The accent colour is gold. Green and red only mean profit and loss.
 - The slot strip is on every page.
 - Death's Coffer, item sets, decanting and kit costs come later. Leave each one out of the menu until its page works.
+
+## Stack
+
+- **Front end:** Vite, React and TypeScript, in a new `web/` folder, with React Router for the pages. Keep the strict TypeScript settings from the root `tsconfig.json`.
+- **API:** Express, Prisma and PostgreSQL, as they are now.
+- **While developing:** Vite serves the pages and passes `/items`, `/market` and `/tracked` on to Express on port 3000.
+- **When live:** Vite builds into `web/dist`, and Express serves that.
+
+Don't add more plain TypeScript pages to `client/`. It only stays until the switch in step 7.
 
 ## What the pictures leave out
 
@@ -132,6 +142,8 @@ One pull request for each. The old pages keep running until the last one.
 5. **Market lists and watchlist.**
 6. **Test results and tour.**
 7. **Switch over:** Express serves `web/dist`, then `client/` and `public/` go.
+
+After that come the five pages in [`tools.md`](tools.md), as steps 8 to 12.
 
 Reuse `format.ts`, `symbols.ts`, `parseBudget` and the types. Try wrapping the chart functions in `client/chart.ts` in a component before rewriting them.
 
