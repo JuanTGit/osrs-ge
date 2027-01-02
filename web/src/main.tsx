@@ -1,4 +1,4 @@
-// Starts the new front end.
+// Starts the front end.
 
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
@@ -9,7 +9,7 @@ import "./style.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { getElement } from "../../client/page.js";
+import { getElement } from "../../shared/page.js";
 import { App } from "./App.js";
 
 createRoot(getElement("#root", HTMLDivElement)).render(

@@ -1,7 +1,7 @@
 // What to offer for an item, with your budget and the time you picked.
 
-import { LENGTHS as ABOUT_LENGTHS } from "../../client/budget.js";
-import { formatFull } from "../../client/format.js";
+import { LENGTHS as ABOUT_LENGTHS } from "../../shared/budget.js";
+import { formatFull } from "../../shared/format.js";
 import { BudgetBox } from "./BudgetBox.js";
 import { Choices } from "./Choices.js";
 import { useFinder } from "./Finder.js";

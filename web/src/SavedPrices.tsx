@@ -1,8 +1,8 @@
 // The prices that were saved when you opened the page of an item you track.
 
 import { useEffect, useState } from "react";
-import { formatFull } from "../../client/format.js";
-import { api, errorText } from "../../client/page.js";
+import { formatFull } from "../../shared/format.js";
+import { api, errorText } from "../../shared/page.js";
 import { useIsTracked } from "./Tracking.js";
 
 // A row from the PriceHistory table

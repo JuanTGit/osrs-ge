@@ -4,7 +4,7 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { formatFull } from "../../client/format.js";
+import { formatFull } from "../../shared/format.js";
 import { useFinder } from "./Finder.js";
 import type { Row } from "./flips.js";
 

@@ -1,9 +1,9 @@
 {
-	// Checks the new front end. Vite builds it: web/ -> web/dist
+	// Checks the front end. Vite builds it: web/ -> web/dist
 	"extends": "../tsconfig.json",
 	"include": ["src", "vite.config.ts"],
 	"compilerOptions": {
-		"rootDir": "..", // it shares some files with client/
+		"rootDir": "..", // it uses ../shared, like the flip lab
 		"noEmit": true,
 		"module": "esnext",
 		"moduleResolution": "bundler",

@@ -14,8 +14,8 @@ import {
 	formatPointDate,
 	type Period,
 	type PriceSeries,
-} from "../../client/chart.js";
-import { formatBrief, formatFull } from "../../client/format.js";
+} from "../../shared/chart.js";
+import { formatBrief, formatFull } from "../../shared/format.js";
 import { type Chart, type ItemSeries, PERIODS } from "./useItem.js";
 
 type Side = "high" | "low";

@@ -5,7 +5,7 @@ import {
 	formatFull,
 	formatGain,
 	getTone,
-} from "../../client/format.js";
+} from "../../shared/format.js";
 import { type Offer, useSlots } from "./Slots.js";
 
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);

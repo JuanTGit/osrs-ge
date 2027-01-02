@@ -8,7 +8,7 @@ import {
 	useEffect,
 	useState,
 } from "react";
-import type { FlipLength } from "../../client/budget.js";
+import type { FlipLength } from "../../shared/budget.js";
 import { LENGTHS, type View } from "./flips.js";
 import { load, save } from "./saved.js";
 

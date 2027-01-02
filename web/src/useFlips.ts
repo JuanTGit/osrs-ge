@@ -1,6 +1,6 @@
 // Gets the flips for a budget and length, with new prices once a minute.
 
-import type { FlipLength } from "../../client/budget.js";
+import type { FlipLength } from "../../shared/budget.js";
 import type { FoundFlips } from "./flips.js";
 import { useHeld, useLive } from "./useLive.js";
 

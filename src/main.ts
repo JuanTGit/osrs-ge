@@ -21,13 +21,10 @@ import {
 const app = express();
 const port: number = 3000;
 
-// The front end: serves public/index.html at http://localhost:3000,
-// and lets /item and /list open item.html and list.html
-app.use(
-	express.static(fileURLToPath(new URL("../public", import.meta.url)), {
-		extensions: ["html"],
-	}),
-);
+// The front end, built from web/ by "npm run build". Its one HTML file is for
+// every page, and the last route below opens it at their addresses.
+const FRONT_END = fileURLToPath(new URL("../web/dist", import.meta.url));
+app.use(express.static(FRONT_END));
 app.use(express.json());
 
 app.get("/items", (req, res) => {
@@ -269,6 +266,16 @@ app.delete("/tracked/:itemId", async (req, res) => {
 
 	await prisma.trackedItem.deleteMany({ where: { itemId } });
 	res.status(204).end();
+});
+
+// Every other address is a page, e.g. /item or /list, and the front end shows the
+// right one. Files and data that don't exist still get a 404.
+app.get("/{*path}", (req, res, next) => {
+	if (/^\/(items|market|tracked|assets)\/|\.\w+$/.test(req.path)) {
+		next();
+		return;
+	}
+	res.sendFile("index.html", { root: FRONT_END });
 });
 
 app.listen(port, () => {

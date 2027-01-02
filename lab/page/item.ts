@@ -2,16 +2,16 @@
 // now or at a moment in the past.
 
 import type { FlipLength } from "../../src/rules.js";
-import { parseBudget } from "../../client/budget.js";
-import { formatFull, formatGain } from "../../client/format.js";
+import { parseBudget } from "../../shared/budget.js";
+import { formatFull, formatGain } from "../../shared/format.js";
 import {
 	api,
 	createElement,
 	createIcon,
 	errorText,
 	getElement,
-} from "../../client/page.js";
-import { createSymbol } from "../../client/symbols.js";
+} from "../../shared/page.js";
+import { createSymbol } from "../../shared/symbols.js";
 import { CHECKS } from "../shared/labels.js";
 import type {
 	ExplainedCheck,

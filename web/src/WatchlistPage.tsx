@@ -1,8 +1,8 @@
 // The items you track, with the newest one first.
 
 import { useEffect, useRef, useState } from "react";
-import { formatFull, formatPercent } from "../../client/format.js";
-import type { TrackedItem } from "../../client/tracking.js";
+import { formatFull, formatPercent } from "../../shared/format.js";
+import type { TrackedItem } from "../../shared/items.js";
 import { getNameColumn, type ItemColumn, ItemTable } from "./ItemTable.js";
 import { filterByName, type Sort, sortRows } from "./sorting.js";
 import { TableControls, useRowHeight } from "./TableControls.js";

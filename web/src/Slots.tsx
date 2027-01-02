@@ -7,7 +7,7 @@ import {
 	useEffect,
 	useState,
 } from "react";
-import { type FlipLength, parseBudget } from "../../client/budget.js";
+import { type FlipLength, parseBudget } from "../../shared/budget.js";
 import { load, save } from "./saved.js";
 
 const COUNT = 8; // how many offers the game lets you have at once

@@ -8,9 +8,9 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { api, errorText } from "../../client/page.js";
-import { SHAPES } from "../../client/symbols.js";
-import type { TrackedItem } from "../../client/tracking.js";
+import { api, errorText } from "../../shared/page.js";
+import { SHAPES } from "../../shared/symbols.js";
+import type { TrackedItem } from "../../shared/items.js";
 
 interface Tracking {
 	tracked: TrackedItem[] | null; // null until it's known

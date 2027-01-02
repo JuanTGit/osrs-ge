@@ -1,6 +1,6 @@
-// Every page in the menu, in order. The outlines are dimmed there. Once a page
-// is built, take its `isOutline` away. Visitors shouldn't see outlines, so
-// leave out the ones that are left when the new front end goes live, in step 7.
+// Every page in the menu, in order. Outlines are dimmed there, and only "npm run
+// web" shows them: visitors never see them. Once a page is built, take its
+// `isOutline` away.
 
 import type { ComponentType } from "react";
 import { AlchingPage } from "./AlchingPage.js";
@@ -20,7 +20,7 @@ interface PageInfo {
 	isOutline?: boolean;
 }
 
-export const PAGES: PageInfo[] = [
+const ALL_PAGES: PageInfo[] = [
 	{ path: "/", name: "Flips", Page: FlipsPage },
 	{ path: "/list", name: "Market lists", Page: ListPage },
 	{ path: "/watchlist", name: "Watchlist", Page: WatchlistPage },
@@ -31,3 +31,7 @@ export const PAGES: PageInfo[] = [
 	{ path: "/kits", name: "Kit costs", Page: KitsPage, isOutline: true },
 	{ path: "/results", name: "Test results", Page: ResultsPage },
 ];
+
+export const PAGES = ALL_PAGES.filter(
+	({ isOutline }) => import.meta.env.DEV || !isOutline,
+);

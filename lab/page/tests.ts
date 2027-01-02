@@ -2,13 +2,13 @@
 
 import type { FlipLength } from "../../src/rules.js";
 import { RULES } from "../../src/rules.js";
-import { parseBudget } from "../../client/budget.js";
+import { parseBudget } from "../../shared/budget.js";
 import {
 	formatFull,
 	formatGain,
 	formatShort,
 	getTone,
-} from "../../client/format.js";
+} from "../../shared/format.js";
 import {
 	api,
 	createElement,
@@ -16,7 +16,7 @@ import {
 	errorText,
 	getElement,
 	showMessage,
-} from "../../client/page.js";
+} from "../../shared/page.js";
 import type {
 	List,
 	Progress,

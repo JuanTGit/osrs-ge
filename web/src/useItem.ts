@@ -1,9 +1,9 @@
 // What the server knows about one item: its prices, what to offer for it, and its
 // past prices.
 
-import type { Flip, FlipLength } from "../../client/budget.js";
-import type { Period, PriceSeries } from "../../client/chart.js";
-import type { MarketItem } from "../../client/items.js";
+import type { Flip, FlipLength } from "../../shared/budget.js";
+import type { Period, PriceSeries } from "../../shared/chart.js";
+import type { MarketItem } from "../../shared/items.js";
 import type { Risk } from "./flips.js";
 import { MINUTE, useLive } from "./useLive.js";
 

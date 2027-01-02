@@ -14,14 +14,14 @@ import {
 	formatPointDate,
 	type Period,
 	type PricePoint,
-} from "../../client/chart.js";
+} from "../../shared/chart.js";
 import {
 	formatAgo,
 	formatFull,
 	formatGain,
 	formatPercent,
 	formatShort,
-} from "../../client/format.js";
+} from "../../shared/format.js";
 import { type Choice, Choices } from "./Choices.js";
 import { PriceChart } from "./PriceChart.js";
 import {
@@ -162,7 +162,7 @@ interface DrawnChartProps {
 	draw: (holder: HTMLElement, series: ItemSeries) => string;
 }
 
-// A chart from client/chart.ts. `draw` puts it in an element, or returns a message
+// A chart from shared/chart.ts. `draw` puts it in an element, or returns a message
 // when there's nothing to draw.
 function DrawnChart({ title, chart, draw }: DrawnChartProps) {
 	const { series, isOld, problem, retry } = chart;

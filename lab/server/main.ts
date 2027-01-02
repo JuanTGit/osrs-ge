@@ -35,11 +35,6 @@ app.use(express.json());
 
 app.use(express.static(getPath("page"), { extensions: ["html"] }));
 app.use("/js", express.static(getPath("dist")));
-for (const file of ["style.css", "favicon.svg"]) {
-	app.get(`/${file}`, (_req, res) => {
-		res.sendFile(getPath(`../public/${file}`)); // the same look as the website
-	});
-}
 
 // ---------- Past prices ----------
 

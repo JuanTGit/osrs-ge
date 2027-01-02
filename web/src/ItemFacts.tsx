@@ -9,9 +9,9 @@ import {
 	formatMove,
 	formatPercent,
 	getTone,
-} from "../../client/format.js";
-import type { MarketItem } from "../../client/items.js";
-import { getImageUrl, getItemUrl } from "../../client/page.js";
+} from "../../shared/format.js";
+import type { MarketItem } from "../../shared/items.js";
+import { getImageUrl, getItemUrl } from "../../shared/page.js";
 import { ItemIcon } from "./ItemIcon.js";
 import type { ItemDetails } from "./useItem.js";
 

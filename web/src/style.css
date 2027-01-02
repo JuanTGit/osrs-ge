@@ -413,7 +413,7 @@ main {
 	color: #8fb8f5;
 }
 
-/* From client/symbols.ts, where they're drawn with lines */
+/* From shared/symbols.ts, where they're drawn with lines */
 :is(.mark.learned, .heart svg) {
 	fill: none;
 	stroke: currentcolor;
@@ -951,7 +951,7 @@ button.key:hover {
 	fill: var(--text);
 }
 
-/* The rest is for the charts from client/chart.ts. They leave room at the top for
+/* The rest is for the charts from shared/chart.ts. They leave room at the top for
    what you're pointing at. */
 .chart {
 	position: relative;

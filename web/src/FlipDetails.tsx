@@ -5,8 +5,8 @@ import {
 	type FlipLength,
 	getBuyTime,
 	getSellTime,
-} from "../../client/budget.js";
-import { formatFull, formatGain, getTone } from "../../client/format.js";
+} from "../../shared/budget.js";
+import { formatFull, formatGain, getTone } from "../../shared/format.js";
 import { type ItemFlip, RISK_NAMES, type Risk } from "./flips.js";
 import { Mark } from "./Mark.js";
 import { findSlot, useSlots } from "./Slots.js";

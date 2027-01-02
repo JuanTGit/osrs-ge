@@ -1,7 +1,7 @@
 // Small helpers for all of the lab's pages.
 
 import type { FlipLength } from "../../src/rules.js";
-import { createElement } from "../../client/page.js";
+import { createElement } from "../../shared/page.js";
 import type { List } from "../shared/types.js";
 
 const LENGTHS: Record<FlipLength, string> = {

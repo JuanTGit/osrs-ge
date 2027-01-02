@@ -8,7 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { formatBrief, formatFull, formatGain, getTone } from "../../client/format.js";
+import { formatBrief, formatFull, formatGain, getTone } from "../../shared/format.js";
 
 // The space around the bars
 const LEFT = 46; // for the scale

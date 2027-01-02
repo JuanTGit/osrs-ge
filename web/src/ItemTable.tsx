@@ -2,8 +2,8 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 import { Link, useNavigate, useNavigationType } from "react-router";
-import { getTone } from "../../client/format.js";
-import { getItemUrl } from "../../client/page.js";
+import { getTone } from "../../shared/format.js";
+import { getItemUrl } from "../../shared/page.js";
 import { ItemIcon } from "./ItemIcon.js";
 import type { Column, Sort } from "./sorting.js";
 import { TableHead } from "./TableHead.js";

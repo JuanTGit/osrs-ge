@@ -1,6 +1,6 @@
 // The flips the server finds, and the rows the table makes of them.
 
-import type { Flip, FlipLength } from "../../client/budget.js";
+import type { Flip, FlipLength } from "../../shared/budget.js";
 import type { Choice } from "./Choices.js";
 import { filterByName, type Sort, sortRows } from "./sorting.js";
 

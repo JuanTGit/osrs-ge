@@ -5,7 +5,7 @@
 	"main": "index.js",
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1",
-		"build": "tsc && tsc -p client && tsc -p web && vite build web",
+		"build": "tsc && tsc -p web && vite build web",
 		"lab": "tsc -p lab && tsc -p lab/page && node lab/dist/lab/server/main.js",
 		"lab:save": "tsc -p lab && node lab/dist/lab/server/save.js",
 		"web": "vite web"

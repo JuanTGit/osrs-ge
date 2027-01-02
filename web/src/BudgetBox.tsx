@@ -1,8 +1,8 @@
 // The box for your budget. It reads amounts like 10M, 500K and 2,500,000.
 
 import { useRef, useState } from "react";
-import { parseBudget } from "../../client/budget.js";
-import { formatFull } from "../../client/format.js";
+import { parseBudget } from "../../shared/budget.js";
+import { formatFull } from "../../shared/format.js";
 
 // 10m becomes 10,000,000
 function tidy(text: string): string {

@@ -1,7 +1,7 @@
 // The table of flips. Clicking a title sorts by that column.
 
-import type { FlipLength } from "../../client/budget.js";
-import { formatFull, formatGain, getTone } from "../../client/format.js";
+import type { FlipLength } from "../../shared/budget.js";
+import { formatFull, formatGain, getTone } from "../../shared/format.js";
 import { getHours, getPerHour, type Row } from "./flips.js";
 import { ItemIcon } from "./ItemIcon.js";
 import { Mark } from "./Mark.js";

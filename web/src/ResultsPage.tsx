@@ -2,8 +2,8 @@
 
 import { type ReactNode, useState } from "react";
 import type { SavedTest } from "../../lab/shared/types.js";
-import type { FlipLength } from "../../client/budget.js";
-import { formatFull, formatGain } from "../../client/format.js";
+import type { FlipLength } from "../../shared/budget.js";
+import { formatFull, formatGain } from "../../shared/format.js";
 import { Choices } from "./Choices.js";
 import { useFinder } from "./Finder.js";
 import { LENGTHS, RISK_NAMES, type Risk } from "./flips.js";

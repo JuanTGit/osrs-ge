@@ -3,8 +3,8 @@
 
 import type { Ref } from "react";
 import { Link } from "react-router";
-import type { FlipLength } from "../../client/budget.js";
-import { getItemUrl } from "../../client/page.js";
+import type { FlipLength } from "../../shared/budget.js";
+import { getItemUrl } from "../../shared/page.js";
 import { AddButton, describeTime, Reasons, Receipt } from "./FlipDetails.js";
 import type { Row } from "./flips.js";
 import { PriceChart } from "./PriceChart.js";

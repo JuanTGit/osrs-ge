@@ -1,4 +1,5 @@
-// Draws the charts on the item page as SVG: price, margin and volume.
+// Draws the margin and volume charts on the item page as SVG. The website's price
+// chart and the flip lab's charts use the parts they're made of.
 // Each one returns a message instead when there's nothing to draw.
 
 import { formatFull, formatGain, formatShort, getTone } from "./format.js";
@@ -343,138 +344,11 @@ export function drawLine(svg: SVGSVGElement, line: Position[], tone: string): vo
 	}
 }
 
-// A shade under the line that fades towards the bottom
-function drawArea(frame: Frame, line: Position[], tone: string): void {
-	const first = line[0];
-	const last = line.at(-1);
-	if (!first || !last) return;
-
-	const fade = createSvg("linearGradient", {
-		id: "fade",
-		class: tone,
-		x2: 0,
-		y2: 1,
-	});
-	fade.append(
-		createSvg("stop", { class: "from" }),
-		createSvg("stop", { class: "to", offset: 1 }),
-	);
-	frame.svg.append(
-		fade,
-		createSvg("polygon", {
-			fill: "url(#fade)",
-			points: [
-				`${first.x},${frame.bottom}`,
-				...line.map(toText),
-				`${last.x},${frame.bottom}`,
-			].join(" "),
-		}),
-	);
-}
-
 export function createTimeScale({ start, end }: PriceSeries, width: number) {
 	return (time: number) => ((time - start) / (end - start)) * width;
 }
 
-// ---------- The three charts ----------
-
-/**
- * The buy price over time, or the buy and sell price with `showSell`.
- * `current` is the price right now.
- */
-export function drawPriceChart(
-	holder: HTMLElement,
-	series: PriceSeries,
-	period: Period,
-	options: { showSell: boolean; current: number | null; tone: string },
-): string {
-	const { showSell, current, tone } = options;
-	const lines: { key: "high" | "low"; name: string; tone: string }[] = showSell
-		? [
-				{ key: "high", name: "Buy", tone: "buy" },
-				{ key: "low", name: "Sell", tone: "sell" },
-			]
-		: [{ key: "high", name: "", tone }];
-
-	const points = series.points.filter((point) =>
-		lines.some(({ key }) => point[key] !== null),
-	);
-	if (points.length === 0) {
-		holder.replaceChildren();
-		return "Nobody bought this item in this period.";
-	}
-
-	// Leave a little space above and below, even if the price never changed
-	const prices = points
-		.flatMap((point) => lines.map(({ key }) => point[key]))
-		.concat(current)
-		.filter((price) => price !== null);
-	const lowest = Math.min(...prices);
-	const highest = Math.max(...prices);
-	const space = (highest - lowest) * 0.06 || Math.max(2, highest * 0.02);
-	const frame = createFrame(
-		holder,
-		Math.max(0, lowest - space),
-		highest + space,
-		current === null ? null : { value: current, tone: showSell ? "buy" : tone },
-	);
-	const { svg, width, bottom, y } = frame;
-	const x = createTimeScale(series, width);
-
-	drawBottomLabels(
-		frame,
-		getTimeLabels(series, period).map(({ time, text }) => ({
-			x: x(time),
-			text,
-		})),
-	);
-
-	for (const { key, tone } of lines) {
-		const line = points.flatMap((point) => {
-			const price = point[key];
-			return price === null ? [] : [{ x: x(point.time), y: y(price) }];
-		});
-		if (!showSell) drawArea(frame, line, tone);
-		drawLine(svg, line, tone);
-
-		const last = line.at(-1);
-		if (last) {
-			svg.append(
-				createSvg("circle", {
-					class: `ring ${tone}`,
-					cx: last.x,
-					cy: last.y,
-					r: 10,
-				}),
-				createDot(last.x, last.y, tone),
-			);
-		}
-	}
-
-	makeReadable(
-		holder,
-		svg,
-		points.map((point) => ({
-			x: x(point.time),
-			title: formatPointDate(point.time, period),
-			values: lines.map(({ key, name, tone }) => ({
-				name,
-				text: formatFull(point[key]),
-				tone: showSell ? tone : "",
-			})),
-			highlight: [
-				createCrosshair(x(point.time), bottom),
-				...lines.flatMap(({ key, tone }) => {
-					const price = point[key];
-					return price === null
-						? []
-						: [createDot(x(point.time), y(price), tone, 5)];
-				}),
-			],
-		})),
-	);
-	return "";
-}
+// ---------- The two charts ----------
 
 /** The margin after tax over time: green above zero, red below. */
 export function drawMarginChart(

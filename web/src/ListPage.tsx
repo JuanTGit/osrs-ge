@@ -7,8 +7,8 @@ import {
 	formatGain,
 	formatPercent,
 	formatShort,
-} from "../../client/format.js";
-import type { ColumnName, MarketItem } from "../../client/items.js";
+} from "../../shared/format.js";
+import type { ColumnName, MarketItem } from "../../shared/items.js";
 import { getNameColumn, type ItemColumn, ItemTable } from "./ItemTable.js";
 import { filterByName, type Sort, sortRows } from "./sorting.js";
 import { TableControls, useRowHeight } from "./TableControls.js";
@@ -46,10 +46,9 @@ interface List {
 
 // ---------- Columns ----------
 
-type ListColumn = Exclude<ColumnName, "fullPrice">;
 
 // Green and red only mean profit and loss, so a price change has neither
-const COLUMNS: Record<ListColumn, ItemColumn<MarketItem>> = {
+const COLUMNS: Record<ColumnName, ItemColumn<MarketItem>> = {
 	price: {
 		title: "Price",
 		width: "10%",
@@ -119,7 +118,7 @@ const COLUMNS: Record<ListColumn, ItemColumn<MarketItem>> = {
 
 const NAME = getNameColumn<MarketItem>("24%");
 
-const FLIP_COLUMNS: ListColumn[] = [
+const FLIP_COLUMNS: ColumnName[] = [
 	"change",
 	"changePercent",
 	"margin",
@@ -128,7 +127,7 @@ const FLIP_COLUMNS: ListColumn[] = [
 	"volume",
 	"limit",
 ];
-const ALCH_COLUMNS: ListColumn[] = [
+const ALCH_COLUMNS: ColumnName[] = [
 	"alchPerHour",
 	"alchProfit",
 	"change",

@@ -1,8 +1,8 @@
 // The page about where everything comes from. It shows which past prices were
 // saved, and can get the newest ones.
 
-import { formatFull } from "../../client/format.js";
-import { api, errorText, getElement } from "../../client/page.js";
+import { formatFull } from "../../shared/format.js";
+import { api, errorText, getElement } from "../../shared/page.js";
 import type { Status } from "../shared/types.js";
 import { formatDay } from "./shared.js";
 

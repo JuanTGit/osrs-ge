@@ -1,6 +1,6 @@
 // The mark of each list. Their shapes differ too, so colour isn't the only sign.
 
-import { SHAPES } from "../../client/symbols.js";
+import { SHAPES } from "../../shared/symbols.js";
 import { RISK_NAMES, type Risk } from "./flips.js";
 
 const MARKS: Record<Risk, { size: number; path: string }> = {

@@ -13,8 +13,8 @@ import {
 	getTimeLabels,
 	makeReadable,
 	TOP,
-} from "../../client/chart.js";
-import { formatFull, formatGain, getTone } from "../../client/format.js";
+} from "../../shared/chart.js";
+import { formatFull, formatGain, getTone } from "../../shared/format.js";
 import type { PriceRow, TestFlip } from "../shared/types.js";
 
 const HOUR = 60 * 60 * 1000;

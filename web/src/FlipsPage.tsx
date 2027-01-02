@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatFull } from "../../client/format.js";
+import { formatFull } from "../../shared/format.js";
 import { BudgetBox } from "./BudgetBox.js";
 import { type Choice, Choices } from "./Choices.js";
 import { useFinder } from "./Finder.js";

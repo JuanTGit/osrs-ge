@@ -5,28 +5,18 @@
 import { type ReactNode, useState } from "react";
 import { Choices } from "./Choices.js";
 
-const TODAYS_SITE = "http://localhost:3000"; // src/main.ts
-
 interface OutlineTopProps {
 	title: string;
 	step: number; // the one in docs/redesign that builds the page
-	today?: string; // the page's address on today's site, if it has one
 	children: ReactNode; // what the page is for
 }
 
-export function OutlineTop({ title, step, today, children }: OutlineTopProps) {
+export function OutlineTop({ title, step, children }: OutlineTopProps) {
 	return (
 		<div className="top">
 			<h1>{title}</h1>
 			<p>{children}</p>
-			<p className="outline-step">
-				Outline only. Step {step} builds it.{" "}
-				{today && (
-					<a className="more" href={TODAYS_SITE + today}>
-						See today's page
-					</a>
-				)}
-			</p>
+			<p className="outline-step">Outline only. Step {step} builds it.</p>
 		</div>
 	);
 }

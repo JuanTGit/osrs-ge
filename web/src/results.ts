@@ -1,7 +1,7 @@
 // How flips did in the lab's tests. `npm run lab:save` writes the file they're in.
 
 import type { SavedTest } from "../../lab/shared/types.js";
-import type { FlipLength } from "../../client/budget.js";
+import type { FlipLength } from "../../shared/budget.js";
 import { RISK_NAMES, type Risk } from "./flips.js";
 import saved from "./test-results.json";
 

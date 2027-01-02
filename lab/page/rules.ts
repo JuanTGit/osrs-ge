@@ -8,9 +8,9 @@ import {
 	RULES,
 	type Rules,
 } from "../../src/rules.js";
-import { parseBudget } from "../../client/budget.js";
-import { formatFull } from "../../client/format.js";
-import { createElement, getElement } from "../../client/page.js";
+import { parseBudget } from "../../shared/budget.js";
+import { formatFull } from "../../shared/format.js";
+import { createElement, getElement } from "../../shared/page.js";
 import {
 	CHECKS,
 	formatRange,

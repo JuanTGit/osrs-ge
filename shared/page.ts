@@ -1,4 +1,4 @@
-// Small helpers used by every page.
+// Small helpers for the pages of the website and the flip lab.
 
 // Finds an element in the HTML, or says clearly which one is missing
 export function getElement<T extends HTMLElement>(

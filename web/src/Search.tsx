@@ -8,7 +8,7 @@ import {
 	useState,
 } from "react";
 import { Link, useNavigate } from "react-router";
-import { api, errorText, getItemUrl } from "../../client/page.js";
+import { api, errorText, getItemUrl } from "../../shared/page.js";
 import { ItemIcon } from "./ItemIcon.js";
 import { Heart } from "./Tracking.js";
 

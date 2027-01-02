@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
-import { getItemUrl } from "../../client/page.js";
+import { getItemUrl } from "../../shared/page.js";
 import { useFinder } from "./Finder.js";
 import { Reasons } from "./FlipDetails.js";
 import { type FoundFlips, getTableRows, type Risk, type Row } from "./flips.js";

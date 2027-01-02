@@ -2,7 +2,7 @@
 // stays there until the new answer comes.
 
 import { useEffect, useState } from "react";
-import { api, errorText } from "../../client/page.js";
+import { api, errorText } from "../../shared/page.js";
 
 export const MINUTE = 60 * 1000; // how long the server keeps its prices
 
