@@ -3,6 +3,7 @@
 import { type Advice, getAdvice, type Offer } from "./advice.js";
 import { getMarket } from "./market.js";
 import { type FlipLength, RULES, type Rules } from "./rules.js";
+import { getPrices } from "./trades.js";
 import type { WikiItem } from "./wiki.js";
 
 export function isFlipLength(text: string): text is FlipLength {
@@ -93,10 +94,10 @@ export function pickFlips<T extends Pick<WikiItem, "id">>(
 
 // The flips to do right now, for the flip finder
 export async function getFlips(budget: number, length: FlipLength) {
-	const { trades } = await getMarket();
+	const { at, trades } = await getMarket();
 	const { safe, risky, learned, leftOut } = pickFlips(
 		trades.map((itemTrades) => ({
-			item: itemTrades.item,
+			item: { ...itemTrades.item, hours: itemTrades.hours },
 			advice: getAdvice(itemTrades, length),
 		})),
 		budget,
@@ -111,8 +112,12 @@ export async function getFlips(budget: number, length: FlipLength) {
 		name: item.name,
 		icon: item.icon,
 		...flip,
+		// The highest goes first, also when the lists are shown as one
+		rank: rankFlip(flip, budget, RULES.slots),
+		last24h: getPrices(item.hours),
 	});
 	return {
+		at,
 		safe: safe.map(describe),
 		risky: risky.map(describe),
 		learned: learned.map(describe),

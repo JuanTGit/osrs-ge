@@ -80,6 +80,14 @@ export function getMiddles(steps: Steps) {
 export const getMiddle = (steps: Steps) =>
 	average(getMiddles(steps).map(({ middle }) => middle));
 
+// One price for each step, to draw as a line: the one in the middle, or the only
+// one when it was traded just one way. Null when nobody traded it.
+export const getPrices = (steps: Steps): (number | null)[] =>
+	steps.map((step) => {
+		const { avgHighPrice: high = null, avgLowPrice: low = null } = step ?? {};
+		return high === null || low === null ? (high ?? low) : (high + low) / 2;
+	});
+
 // ---------- Is it different from usual? ----------
 
 // How an item's last day compares with the week before it: 1 is the same as
