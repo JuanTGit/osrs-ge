@@ -123,6 +123,8 @@ input::placeholder {
 	position: relative;
 	z-index: 2; /* the search results go on top of the page */
 	flex: none;
+	display: flex;
+	flex-direction: column;
 	width: 172px;
 	padding: 16px 10px;
 	background: var(--side);
@@ -134,6 +136,23 @@ input::placeholder {
 	padding: 0 10px 14px;
 	font-weight: 600;
 	white-space: nowrap;
+}
+
+/* The pages, with the tour at the bottom. It scrolls when they don't fit, and has
+   some space around it so that it doesn't cut off focus rings. */
+.menu {
+	position: relative; /* keeps in what only screen readers see */
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 0;
+	margin: -4px;
+	padding: 4px;
+	overflow: auto;
+	scrollbar-color: var(--strong) transparent;
+	scrollbar-width: thin;
 }
 
 .side nav {
@@ -153,9 +172,22 @@ input::placeholder {
 	background: var(--raised);
 }
 
-.side nav a[aria-current] {
+/* Only an outline so far */
+.side nav .later {
+	color: #87939a;
+}
+
+.side nav a:is(.open, [aria-current]) {
 	background: var(--picked);
+}
+
+.side nav a[aria-current] {
 	color: var(--accent);
+}
+
+.menu > .button {
+	flex: none;
+	height: 36px;
 }
 
 .page {
@@ -188,6 +220,45 @@ main {
 /* Out of the way, but screen readers still know about it */
 .top p:empty {
 	position: absolute;
+}
+
+/* A page that scrolls as a whole, in place of a table next to a panel */
+.sheet {
+	display: block;
+	padding: 16px 28px 28px;
+	overflow: auto;
+	scrollbar-color: var(--strong) transparent;
+	scrollbar-width: thin;
+}
+
+.sheet .top {
+	padding: 0;
+}
+
+.sheet h1 {
+	flex-basis: 100%;
+	font-size: 32px;
+	line-height: 1.2;
+}
+
+/* Next to the gold one, or by itself */
+.button {
+	height: 34px;
+	padding: 0 14px;
+	border: 1px solid var(--strong);
+	border-radius: 6px;
+	line-height: 32px;
+	white-space: nowrap;
+}
+
+.button:hover {
+	background: var(--raised);
+}
+
+.button[aria-disabled="true"] {
+	background: none;
+	color: #87939a;
+	cursor: default;
 }
 
 /* ---------- Search ---------- */
@@ -380,13 +451,14 @@ main {
 
 .choices {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 2px;
 	padding: 2px;
 	background: var(--raised);
 	border-radius: 8px;
 }
 
-.choices button {
+.choices :is(button, a) {
 	display: flex;
 	align-items: center;
 	gap: 7px;
@@ -397,11 +469,11 @@ main {
 	white-space: nowrap;
 }
 
-.choices button:hover {
+.choices :is(button, a):hover {
 	color: var(--text);
 }
 
-.choices button[aria-pressed="true"] {
+.choices :is([aria-pressed="true"], [aria-current]) {
 	background: #2d353a;
 	color: #fff;
 }
@@ -439,6 +511,11 @@ main {
 .rows > p {
 	padding: 32px 16px;
 	color: var(--soft);
+}
+
+.rows > .note {
+	padding: 0 16px 16px;
+	color: var(--softer);
 }
 
 .flips {
@@ -625,7 +702,7 @@ main {
 	margin: 4px 0 14px;
 }
 
-.panel li {
+.panel ul li {
 	display: flex;
 	align-items: baseline;
 	gap: 7px;
@@ -683,8 +760,11 @@ main {
 
 .add {
 	flex: 1;
+	width: 100%;
+	height: 40px;
 	background: var(--accent);
 	color: #14110a;
+	border-radius: 6px;
 	font-weight: 600;
 }
 
@@ -702,6 +782,16 @@ main {
 
 .panel-buttons a:hover {
 	background: var(--raised);
+}
+
+/* What to do, in order */
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 16px;
+	padding-left: 20px;
+	list-style: decimal;
 }
 
 /* ---------- The price chart ---------- */
@@ -929,6 +1019,238 @@ main {
 	color: var(--soft);
 }
 
+/* ---------- The item page ---------- */
+
+.item-nav,
+.item-nav div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.item-nav {
+	margin-bottom: 18px;
+}
+
+.item-nav div {
+	margin-left: auto;
+}
+
+.item-nav span {
+	padding-right: 6px;
+	color: var(--softer);
+}
+
+/* The chart, with what to offer next to it */
+.item-main {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 28px 48px;
+}
+
+.item-main > div {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	flex: 999 1 560px;
+	min-width: 0;
+}
+
+.item-main > div + div {
+	flex: 1 1 300px;
+	max-width: 420px;
+}
+
+.item-main .choices {
+	align-self: start;
+}
+
+.item-main > :first-child .choices {
+	align-self: end;
+}
+
+.item-main .receipt {
+	margin: 0;
+}
+
+.item-main .add {
+	flex: none;
+	height: 44px;
+}
+
+.item-more {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+	gap: 24px 48px;
+	margin-top: 32px;
+}
+
+/* ---------- Test results ---------- */
+
+.results-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 16px 20px;
+	padding-top: 12px;
+}
+
+.results-top .top {
+	flex: 1 1 520px;
+}
+
+.figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+	gap: 20px 40px;
+	margin: 26px 0 28px;
+}
+
+.figures div {
+	display: flex;
+	flex-direction: column-reverse; /* the number goes first */
+	justify-content: flex-end;
+}
+
+.figures dt {
+	color: var(--soft);
+}
+
+.figures dd {
+	margin: 0;
+	font-size: 34px;
+	font-weight: 600;
+	line-height: 1.15;
+}
+
+.results-more {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+	gap: 28px 64px;
+	margin-top: 30px;
+}
+
+.results-more table {
+	flex: 1 1 520px;
+	max-width: 680px;
+	border-spacing: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.results-more :is(th, td) {
+	padding: 9px 0;
+	border-bottom: 1px solid var(--line);
+	font-weight: 400;
+	text-align: right;
+}
+
+.results-more th:first-child {
+	text-align: left;
+}
+
+.results-more thead th {
+	color: var(--softer);
+}
+
+.results-more section {
+	flex: 1 1 320px;
+	max-width: 440px;
+}
+
+/* ---------- Pages that are only an outline ---------- */
+
+/* Dashed, like an empty slot */
+.outline,
+.outline-step {
+	padding: 10px 14px;
+	color: var(--softer);
+	border: 1px dashed var(--edge);
+	border-radius: 6px;
+}
+
+.outline h2 {
+	color: var(--soft);
+	font-size: 14px;
+}
+
+.outline p {
+	max-width: 72ch;
+}
+
+.outline-step {
+	margin-left: auto;
+	padding: 2px 10px;
+}
+
+/* The box for the rows takes the space that's left, down to the note */
+.rows:has(> .outline) {
+	display: flex;
+	flex-direction: column;
+}
+
+.rows:has(> .outline) > * {
+	flex: none;
+}
+
+.rows > .outline {
+	margin: 16px;
+}
+
+.rows > .outline-columns + .outline {
+	flex: 1 0 auto;
+}
+
+.outline-columns {
+	overflow-x: auto;
+	scrollbar-color: var(--strong) transparent;
+	scrollbar-width: thin;
+}
+
+.panel > .outline {
+	margin-bottom: 10px;
+	padding: 6px 12px;
+}
+
+/* The tour is a light card, so that it stands out from the page */
+#tour {
+	width: min(340px, 100% - 32px);
+	padding: 18px 20px;
+	background: var(--text);
+	color: #14181a;
+	border: 0;
+	border-radius: 8px;
+	box-shadow: var(--shadow);
+}
+
+#tour > p {
+	color: #4d585e;
+	font-size: 13px;
+}
+
+#tour h2 {
+	margin-top: 4px;
+	font-size: 18px;
+}
+
+#tour .steps {
+	margin: 10px 0 16px;
+}
+
+#tour button {
+	height: 38px;
+	padding: 0 18px;
+	background: #14181a;
+	color: #fff;
+	border-radius: 6px;
+	font-weight: 600;
+}
+
+#tour :focus-visible {
+	outline-color: #14181a;
+}
+
 /* ---------- Smaller screens ---------- */
 
 /* The table doesn't fit next to the panel, so its numbers scroll sideways while the
@@ -978,8 +1300,7 @@ main {
 	}
 
 	.side {
-		display: flex;
-		flex-wrap: wrap;
+		flex-flow: row wrap;
 		align-items: center;
 		gap: 10px 14px;
 		width: auto;
@@ -1004,16 +1325,18 @@ main {
 		width: min(100vw - 32px, 400px);
 	}
 
-	.side nav {
+	/* It scrolls sideways */
+	.menu {
 		flex: 1 1 100%;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.side nav {
 		flex-direction: row;
 	}
 
-	.choices {
-		flex-wrap: wrap;
-	}
-
-	.choices button {
+	.choices :is(button, a) {
 		height: 36px;
 		padding: 0 9px;
 	}
@@ -1030,6 +1353,10 @@ main {
 		max-width: 34vw;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.sheet {
+		padding: 16px;
 	}
 
 	.work {

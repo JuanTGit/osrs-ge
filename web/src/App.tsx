@@ -8,7 +8,8 @@ import {
 	Routes,
 	useLocation,
 } from "react-router";
-import { FlipsPage } from "./FlipsPage.js";
+import { ItemPage } from "./ItemPage.js";
+import { PAGES } from "./pages.js";
 import { Sidebar } from "./Sidebar.js";
 import { SlotStrip } from "./SlotStrip.js";
 import { SlotsProvider } from "./Slots.js";
@@ -42,7 +43,10 @@ export function App() {
 					<Sidebar />
 					<div className="page">
 						<Routes>
-							<Route path="/" element={<FlipsPage />} />
+							{PAGES.map(({ path, Page }) => (
+								<Route key={path} path={path} element={<Page />} />
+							))}
+							<Route path="/item" element={<ItemPage />} />
 							<Route path="/flips" element={<OldFlipsPage />} />
 							<Route path="*" element={<MissingPage />} />
 						</Routes>
