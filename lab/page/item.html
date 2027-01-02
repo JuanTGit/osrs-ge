@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Items – Flip lab</title>
+		<link rel="icon" href="favicon.svg" />
+		<link rel="stylesheet" href="style.css" />
+		<link rel="stylesheet" href="lab.css" />
+		<script type="module" src="js/lab/page/item.js"></script>
+	</head>
+	<body>
+		<header class="top">
+			<a class="brand" href="/">Flip lab</a>
+			<a class="nav" href="/">Tests</a>
+			<a class="nav" href="/item" aria-current="page">Items</a>
+			<a class="nav" href="/sources">Sources</a>
+		</header>
+
+		<main>
+			<p id="back" class="crumbs soft" hidden><a></a></p>
+			<h1>Where a flip's numbers come from</h1>
+			<p id="intro" class="intro soft">
+				Pick any item, and see every step from the wiki's prices to what the flip
+				finder says about it.
+			</p>
+
+			<form id="item-form">
+				<div class="fields">
+					<div class="field wide-field">
+						<label for="search">Item</label>
+						<div id="search-form">
+							<input
+								id="search"
+								type="search"
+								placeholder="Inquisitor's mace"
+								autocomplete="off"
+								spellcheck="false"
+							/>
+							<ul id="results" aria-label="Search results" hidden></ul>
+						</div>
+					</div>
+					<div class="field">
+						<span id="length-label">How long it may take</span>
+						<div class="lengths" role="group" aria-labelledby="length-label">
+							<button type="button" data-length="quick">Quick</button>
+							<button type="button" data-length="overnight">Overnight</button>
+							<button type="button" data-length="long">Long term</button>
+						</div>
+					</div>
+					<div class="field">
+						<label for="budget">Your budget</label>
+						<input id="budget" type="text" autocomplete="off" spellcheck="false" />
+					</div>
+					<div class="field">
+						<label for="at">When (empty for right now)</label>
+						<input id="at" type="datetime-local" step="3600" />
+					</div>
+				</div>
+				<p id="form-note" role="status"></p>
+			</form>
+
+			<div id="answer" hidden>
+				<section class="verdict-box">
+					<div class="item-name">
+						<span id="icon"></span>
+						<h2 id="name"></h2>
+					</div>
+					<p id="verdict"></p>
+					<p id="reason" class="soft"></p>
+					<p id="moment" class="soft"></p>
+				</section>
+
+				<section id="happened" aria-labelledby="happened-title" hidden>
+					<h2 id="happened-title">What happened</h2>
+					<p id="happened-text"></p>
+					<details>
+						<summary>Every trade</summary>
+						<div class="scroll"><table id="trades" class="prices"></table></div>
+					</details>
+				</section>
+
+				<section aria-labelledby="chart-title">
+					<h2 id="chart-title">Its price</h2>
+					<ul id="legend" class="legend soft"></ul>
+					<div id="chart" class="chart" tabindex="0" role="img"></div>
+					<p id="chart-note" class="chart-note soft"></p>
+				</section>
+
+				<section id="steps-section" aria-labelledby="steps-title">
+					<h2 id="steps-title">How the numbers were worked out</h2>
+					<ol id="steps" class="steps"></ol>
+				</section>
+
+				<section aria-labelledby="checks-title">
+					<h2 id="checks-title">What it was judged on</h2>
+					<p class="soft">
+						It has to pass every check in a column to get on that list. You can
+						change what they need when you
+						<a class="link" href="/">run a test</a>.
+					</p>
+					<table id="checks" class="checks"></table>
+				</section>
+
+				<section aria-labelledby="raw-title">
+					<h2 id="raw-title">The wiki's own numbers</h2>
+					<p class="soft">
+						Everything above was worked out from these. The links open what the
+						wiki answered: it gives every item at once, so look for
+						<b id="raw-id"></b>.
+					</p>
+					<details open>
+						<summary>The last 24 hours</summary>
+						<div class="scroll"><table id="hours" class="prices"></table></div>
+					</details>
+					<details>
+						<summary>The last 8 days, in steps of 6 hours</summary>
+						<div class="scroll"><table id="week" class="prices"></table></div>
+					</details>
+					<details>
+						<summary>The last 3 weeks, by day</summary>
+						<div class="scroll"><table id="days" class="prices"></table></div>
+					</details>
+				</section>
+			</div>
+		</main>
+
+		<p id="message" role="status"></p>
+	</body>
+</html>

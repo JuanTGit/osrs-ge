@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Flip lab</title>
+		<link rel="icon" href="favicon.svg" />
+		<link rel="stylesheet" href="style.css" />
+		<link rel="stylesheet" href="lab.css" />
+		<script type="module" src="js/lab/page/tests.js"></script>
+	</head>
+	<body>
+		<header class="top">
+			<a class="brand" href="/">Flip lab</a>
+			<a class="nav" href="/" aria-current="page">Tests</a>
+			<a class="nav" href="/item">Items</a>
+			<a class="nav" href="/sources">Sources</a>
+		</header>
+
+		<main>
+			<h1>Test the flip finder</h1>
+			<p class="intro soft">
+				See what you would have earned by following it in the past. You can
+				change its rules here, and the website stays as it is.
+			</p>
+
+			<form id="test-form">
+				<div class="fields">
+					<div class="field">
+						<label for="budget">Your budget</label>
+						<input id="budget" type="text" autocomplete="off" spellcheck="false" />
+					</div>
+					<div class="field">
+						<span id="length-label">How long it may take</span>
+						<div class="lengths" role="group" aria-labelledby="length-label">
+							<button type="button" data-length="quick">Quick</button>
+							<button type="button" data-length="overnight">Overnight</button>
+							<button type="button" data-length="long">Long term</button>
+						</div>
+					</div>
+					<div class="field">
+						<span id="list-label">Which flips</span>
+						<div class="lengths" role="group" aria-labelledby="list-label">
+							<button type="button" data-list="safe">Safe</button>
+							<button type="button" data-list="risky">Risky</button>
+							<button type="button" data-list="both">Both</button>
+							<button type="button" data-list="learned" hidden>Learned</button>
+						</div>
+					</div>
+					<div class="field">
+						<label for="from">From</label>
+						<input id="from" type="date" required />
+					</div>
+					<div class="field">
+						<label for="to">Until</label>
+						<input id="to" type="date" required />
+					</div>
+					<div class="field">
+						<label for="check-hours">Hours between looks</label>
+						<input id="check-hours" type="number" min="1" max="24" required />
+					</div>
+					<div class="field">
+						<label for="hours-awake">Hours awake a day</label>
+						<input id="hours-awake" type="number" min="1" max="24" required />
+					</div>
+					<div class="field">
+						<label for="share">Share of the trades you get, %</label>
+						<input id="share" type="number" min="1" max="100" step="any" required />
+					</div>
+				</div>
+
+				<details id="rules">
+					<summary>Change the rules<span id="rules-changed"></span></summary>
+					<p class="soft">
+						These are the numbers that the website uses for flips of this length.
+						An item has to pass every check to get on a list. To drop a check,
+						empty its box.
+					</p>
+					<div id="rule-numbers" class="fields"></div>
+					<table id="rule-checks" class="rules"></table>
+					<button type="button" id="reset">Put them all back</button>
+				</details>
+
+				<div class="run">
+					<button type="submit" class="main-button">Run the test</button>
+					<progress id="progress" max="1" aria-label="Progress" hidden></progress>
+					<p id="run-note" role="status"></p>
+				</div>
+			</form>
+
+			<section aria-labelledby="tests-title">
+				<h2 id="tests-title">Your tests</h2>
+				<div id="tests" class="sideways"></div>
+			</section>
+
+			<section id="result" aria-labelledby="result-title" hidden>
+				<h2 id="result-title"></h2>
+				<p id="result-settings" class="soft"></p>
+				<ul id="result-changes"></ul>
+				<dl id="result-facts" class="facts"></dl>
+				<p id="result-sum" class="soft"></p>
+
+				<h3>Profit each week</h3>
+				<p class="soft">
+					A flip counts for the week it ended. Pick a week to see its flips.
+				</p>
+				<div id="weeks" class="chart" tabindex="0" role="img"></div>
+
+				<div class="flips-top">
+					<h3 id="flips-title"></h3>
+					<div class="lengths" role="group" aria-label="Sort the flips">
+						<button type="button" data-sort="date">By date</button>
+						<button type="button" data-sort="best">Best first</button>
+						<button type="button" data-sort="worst">Worst first</button>
+					</div>
+				</div>
+				<p class="soft">Open one to see where its numbers came from.</p>
+				<div id="flips" class="sideways"></div>
+				<button type="button" id="more" hidden></button>
+			</section>
+		</main>
+
+		<p id="message" role="status"></p>
+	</body>
+</html>

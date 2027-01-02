@@ -1,0 +1,14 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "Flip lab",
+			"runtimeExecutable": "npm",
+			"runtimeArgs": [
+				"run",
+				"lab"
+			],
+			"port": 3100
+		}
+	]
+}

@@ -1,21 +1,33 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
+import { getFlip, getFlips, isFlipLength } from "./flips.js";
+import {
+	getHighlights,
+	getItemDetails,
+	getList,
+	getMarketItems,
+	type MarketItem,
+} from "./market.js";
 import prisma from "./prisma.js";
+import type { FlipLength } from "./rules.js";
 import {
 	findItemById,
 	findItemByName,
 	getPriceSeries,
-	HEADERS,
 	isPeriod,
-	PRICES_API,
 	searchItems,
 } from "./wiki.js";
 
 const app = express();
 const port: number = 3000;
 
-// The front end: serves public/index.html at http://localhost:3000
-app.use(express.static(fileURLToPath(new URL("../public", import.meta.url))));
+// The front end: serves public/index.html at http://localhost:3000,
+// and lets /item and /list open item.html and list.html
+app.use(
+	express.static(fileURLToPath(new URL("../public", import.meta.url)), {
+		extensions: ["html"],
+	}),
+);
 app.use(express.json());
 
 app.get("/items", (req, res) => {
@@ -31,17 +43,10 @@ interface itemPriceInfo {
 // async function name(params: type) {} - Needs to be built
 // Resuable async function to fetch prices
 
+// Uses the same prices as the rest of the site, so they always match
 async function getItemPrice(id: number): Promise<itemPriceInfo> {
-	const response = await fetch(`${PRICES_API}/latest?id=${id}`, {
-		headers: HEADERS,
-	});
-
-	if (!response.ok) {
-		throw new Error(`Failed to fetch price for item ${id}`);
-	}
-
-	const data = await response.json();
-	return data.data[id] ?? { high: null, low: null };
+	const item = await getItemDetails(id);
+	return { high: item?.high ?? null, low: item?.low ?? null };
 }
 // 1,4,1,2,3
 /* 
@@ -65,16 +70,17 @@ app.get("/items/search", async (req, res) => {
 	res.json(await searchItems(String(req.query.q ?? "")));
 });
 
-// Get item info from item name
+// Get item info from item name: prices, margin, profit and similar items
 app.get("/items/:name", async (req, res) => {
 	const item = await findItemByName(req.params.name);
+	const details = item && (await getItemDetails(item.id));
 
-	if (!item) {
+	if (!details) {
 		res.status(404).json({ error: "That item doesn't exist." });
 		return;
 	}
 
-	res.json({ name: item.name, id: item.id });
+	res.json(details);
 });
 
 // Current price data for an item
@@ -150,13 +156,84 @@ app.get("/items/:name/chart", async (req, res) => {
 	res.json(await getPriceSeries(item.id, period));
 });
 
-// Tracked items - newest first
+// Reads the budget and length of a flip, e.g. ?budget=10000000&length=quick
+// Lengths: quick, overnight (used when there's none) or long
+function readFlipQuery({
+	budget,
+	length = "overnight",
+}: express.Request["query"]) {
+	const gp = Number(budget);
+	return Number.isSafeInteger(gp) && gp > 0 && isFlipLength(String(length))
+		? { budget: gp, length: String(length) as FlipLength }
+		: undefined;
+}
+
+// What to offer when flipping an item
+app.get("/items/:name/flip", async (req, res) => {
+	const item = await findItemByName(req.params.name);
+
+	if (!item) {
+		res.status(404).json({ error: "That item doesn't exist." });
+		return;
+	}
+
+	const query = readFlipQuery(req.query);
+
+	if (!query) {
+		res.status(400).json({ error: "That budget or length isn't valid." });
+		return;
+	}
+
+	res.json(await getFlip(item.id, query.budget, query.length));
+});
+
+// The best flips for a budget. Has to come before /market/:type.
+app.get("/market/flips", async (req, res) => {
+	const query = readFlipQuery(req.query);
+
+	if (!query) {
+		res.status(400).json({ error: "That budget or length isn't valid." });
+		return;
+	}
+
+	res.json(await getFlips(query.budget, query.length));
+});
+
+// The highlights on the home page
+app.get("/market", async (req, res) => {
+	res.json(await getHighlights());
+});
+
+// One of those lists in full - e.g. /market/gainers
+app.get("/market/:type", async (req, res) => {
+	const list = await getList(req.params.type);
+
+	if (!list) {
+		res.status(404).json({ error: "That list doesn't exist." });
+		return;
+	}
+
+	res.json(list);
+});
+
+// Tracked items with their prices - newest first
 app.get("/tracked", async (req, res) => {
 	const tracked = await prisma.trackedItem.findMany({
 		orderBy: { createdAt: "desc" },
 	});
 
-	res.json(tracked);
+	// If the wiki is down, the list still loads, just without prices
+	const market = await getMarketItems().catch(
+		() => new Map<number, MarketItem>(),
+	);
+
+	res.json(
+		tracked.map((row) => ({
+			...row,
+			price: market.get(row.itemId)?.price ?? null,
+			changePercent: market.get(row.itemId)?.changePercent ?? null,
+		})),
+	);
 });
 
 // Track an item. Only the ID is accepted; the name and icon come from the wiki,

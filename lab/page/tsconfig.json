@@ -1,0 +1,11 @@
+{
+	// Builds the flip lab's pages: lab/page -> lab/dist
+	"extends": "../tsconfig.json",
+	"include": ["."],
+	"compilerOptions": {
+		"rootDir": "../..", // they share code with the website's pages
+		"outDir": "../dist",
+		"lib": ["esnext", "dom"],
+		"types": []
+	}
+}

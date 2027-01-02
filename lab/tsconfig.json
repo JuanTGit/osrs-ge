@@ -1,0 +1,13 @@
+{
+	// Builds the flip lab's server: lab/server -> lab/dist
+	"extends": "../tsconfig.json",
+	"include": ["server"],
+	"compilerOptions": {
+		"rootDir": "..", // it uses the site's own rules, from ../src
+		"outDir": "dist",
+		"types": ["node"],
+		"sourceMap": false,
+		"declaration": false,
+		"declarationMap": false
+	}
+}

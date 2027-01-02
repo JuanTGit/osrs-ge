@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sources – Flip lab</title>
+		<link rel="icon" href="favicon.svg" />
+		<link rel="stylesheet" href="style.css" />
+		<link rel="stylesheet" href="lab.css" />
+		<script type="module" src="js/lab/page/sources.js"></script>
+	</head>
+	<body>
+		<header class="top">
+			<a class="brand" href="/">Flip lab</a>
+			<a class="nav" href="/">Tests</a>
+			<a class="nav" href="/item">Items</a>
+			<a class="nav" href="/sources" aria-current="page">Sources</a>
+		</header>
+
+		<main>
+			<h1>Where the numbers come from</h1>
+
+			<section aria-labelledby="prices-title">
+				<h2 id="prices-title">The prices</h2>
+				<ul class="notes soft">
+					<li>
+						Every price and every count comes from the OSRS Wiki's
+						<a
+							class="link"
+							href="https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices"
+							target="_blank"
+							rel="noreferrer"
+							>real-time prices</a
+						>. The wiki gets them from the game itself since September 30, 2026.
+						Before that, they came from players who use RuneLite, so those days
+						show fewer trades than there were.
+					</li>
+					<li>
+						Each item has two prices. One is what buyers paid to get it right
+						away, and the other is what sellers got for selling it right away.
+						Flipping is buying near the second one and selling near the first.
+					</li>
+					<li>
+						The lab saves them hour by hour in <code>lab/data/prices</code>, one
+						file for each day, exactly as the wiki gives them.
+					</li>
+				</ul>
+				<p id="saved"></p>
+				<p id="saved-note" role="status"></p>
+				<button type="button" id="update" class="main-button">
+					Get the newest days
+				</button>
+			</section>
+
+			<section aria-labelledby="rules-title">
+				<h2 id="rules-title">The flip finder's rules</h2>
+				<ul class="notes soft">
+					<li>
+						Every number it goes by is in <code>src/rules.ts</code>, and how it
+						uses them is in <code>src/advice.ts</code>. The website and this lab
+						run the same code, so they can't disagree.
+					</li>
+					<li>
+						To see every step for one item,
+						<a class="link" href="/item">look it up</a>.
+					</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="learned-title">
+				<h2 id="learned-title">What it learned</h2>
+				<ul class="notes soft">
+					<li>
+						The learned list doesn't go by fixed numbers for how cheap or steady an
+						item has to be. It goes by what similar price drops led to before.
+					</li>
+					<li>
+						To learn that, the lab goes back to every item that was cheaper than
+						usual, every 4 hours. It works out what buying it would have made, in
+						the same way as a test does. Then it looks for what the good ones had
+						in common, in 25 numbers such as its price, how many are traded and how
+						much it moved.
+					</li>
+					<li>
+						It learns again every 4 weeks, and saves each lesson in
+						<code>models</code>. The website uses the newest one, so open the lab
+						once in a while to keep it up to date.
+					</li>
+					<li>
+						<b>A test never knows the future.</b> At every moment, it uses the
+						lesson from back then, which only saw flips that had already ended.
+						That's why tests of the learned list start later.
+					</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="test-title">
+				<h2 id="test-title">How a test works</h2>
+				<ol class="notes soft">
+					<li>
+						It goes through the past hour by hour. At every moment, it only uses
+						what was known by then.
+					</li>
+					<li>
+						Each time you look at your offers, it runs the flip finder, and fills
+						your free slots from the top of its list. Your day starts at 8 in the
+						morning.
+					</li>
+					<li>
+						Your offers are filled with trades that really happened. You get your
+						share of the ones at your price or better, and never more than the
+						buy limit.
+					</li>
+					<li>
+						A buy offer stays up for 4 hours for quick flips, 8 hours for
+						overnight ones, and a day for long-term ones. Long-term offers follow
+						the price for as long as the item is still recommended.
+					</li>
+					<li>
+						Then you sell for the price that the flip finder said. Long-term
+						items wait in your bank until the going price is that high, so they
+						don't take up a slot.
+					</li>
+					<li>
+						If a quick flip isn't sold after 12 hours, an overnight one after a
+						day, or a long-term one after 2 weeks, you take the going price.
+					</li>
+					<li>
+						The 2% tax is taken off every sale. Your budget stays the same, so
+						profits aren't used to buy more.
+					</li>
+				</ol>
+			</section>
+
+			<section aria-labelledby="doubt-title">
+				<h2 id="doubt-title">What to doubt</h2>
+				<ul class="notes soft">
+					<li>
+						<b>Your share of the trades is a guess.</b> Nobody can see how many
+						other players are offering the same. Half the share makes about half
+						the profit, so try a few.
+					</li>
+					<li>
+						<b>The rules were picked with tests on these same months.</b> Expect
+						a bit less from now on.
+					</li>
+					<li>
+						<b>Big offers change the price.</b> A test can't show that, so be
+						careful with a lot of gold in one item.
+					</li>
+					<li>
+						<b>An hour's average hides single trades.</b> How far they usually
+						are from it was measured on the wiki's 5-minute prices: about 6% of
+						the gap between the two prices, or 12% for items over 1M.
+					</li>
+					<li>
+						<b>The newest hour stands in for the latest price.</b> The wiki
+						doesn't keep old single trades, so the website may have shown
+						something slightly different at the time.
+					</li>
+				</ul>
+			</section>
+		</main>
+
+		<p id="message" role="status"></p>
+	</body>
+</html>

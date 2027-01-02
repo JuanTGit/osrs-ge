@@ -1,0 +1,308 @@
+<!doctype html>
+<!-- Design source for the front-end redesign. Read it for sizes, colours and words. It needs a runtime that is not in this repo. See README.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flip terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#0b0d0e}
+a{color:#e3b23c}a:hover{color:#fff}
+.app{color-scheme:dark;scrollbar-width:thin;scrollbar-color:#3a4348 transparent;position:relative;display:flex;height:100vh;overflow:hidden;background:#0b0d0e;color:#eceff0;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.app *{box-sizing:border-box}.app button{font:inherit;color:inherit;cursor:pointer}.app button:disabled{cursor:default}
+.app :focus-visible{outline:2px solid #eceff0;outline-offset:1px}
+.side{width:172px;flex:none;display:flex;flex-direction:column;gap:2px;padding:16px 10px;background:#101315;border-right:1px solid #22282b}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.work{flex:1;min-height:0;display:flex}.scroll{flex:1;min-width:0;overflow:auto}
+.panel{width:368px;flex:none;overflow:auto;padding:16px 18px;background:#101315;border-left:1px solid #22282b}
+.flips{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
+.flips th{position:sticky;top:0;z-index:1;height:32px;padding:0 10px;background:#0b0d0e;border-bottom:1px solid #2b3236;font-weight:400;text-align:right;white-space:nowrap}
+.flips td{padding:0 10px;border-bottom:1px solid #181c1f;text-align:right;white-space:nowrap}.flips :is(th,td):first-child{padding-left:16px;text-align:left}
+.flips tr.row{cursor:pointer}.flips tr.row:hover td{background:#171b1e}
+.facts{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}.facts :is(th,td){padding:9px 0;border-bottom:1px solid #22282b;text-align:right;font-weight:400}.facts :is(th,td):first-child{text-align:left}
+.slots{display:grid;grid-template-columns:188px repeat(8,minmax(0,1fr));gap:6px;padding:10px 16px;background:#101315;border-top:1px solid #22282b}
+@media(max-width:900px){.app{height:auto;min-height:100vh;flex-direction:column;overflow:visible}.side{width:auto;flex-direction:row;overflow-x:auto;border-right:0}.work{flex-direction:column}.panel{width:auto;border-left:0}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.tour{position:fixed!important;inset:auto 16px 16px 16px!important;width:auto!important}}
+</style>
+</helmet>
+<div class="app">
+
+<nav class="side" aria-label="Pages">
+<div style="padding: 0 10px 14px; font-size: 14px; font-weight: 600; white-space: nowrap">OSRS item tracker</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="9">
+<button type="button" onClick="{{n.go}}" disabled="{{n.off}}" title="{{n.tip}}" style="height: 34px; flex: none; padding: 0 10px; border: 0; border-radius: 6px; background: {{n.bg}}; color: {{n.fg}}; text-align: left; white-space: nowrap">{{n.t}}</button>
+</sc-for>
+<button type="button" onClick="{{startTour}}" style="height: 36px; flex: none; margin-top: auto; padding: 0 10px; border: 1px solid #3a4348; border-radius: 6px; background: none; white-space: nowrap">Take the tour</button>
+</nav>
+
+<div class="main">
+
+<sc-if value="{{isFlips}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 16px 0">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">What to flip right now</h1>
+<p style="margin: 0; color: #a3adb2">{{count}} flips for {{budgetFull}} gp. Prices from Jan 1, 4:00 PM. {{left}} more left out because someone may be manipulating them.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px 12px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="budget" style="color: #a3adb2">Budget</label><input id="budget" type="text" value="{{btext}}" onChange="{{setBudget}}" style="width: 112px; height: 32px; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit"></div>
+<div role="group" aria-label="How long a flip may take" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e">
+<sc-for list="{{lens}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}">{{s.t}}</button></sc-for>
+</div>
+<div role="group" aria-label="Risk" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e">
+<sc-for list="{{risks}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="{{s.w}}" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for>
+</div>
+<input type="search" value="{{q}}" onInput="{{setQ}}" aria-label="Filter by item name" placeholder="Filter by name" style="flex: 1 1 140px; max-width: 220px; height: 32px; margin-left: auto; padding: 0 10px; border: 1px solid #343c41; border-radius: 6px; background: #0b0d0e; color: #eceff0; font: inherit">
+<div role="group" aria-label="Row height" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e">
+<sc-for list="{{denses}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}">{{s.t}}</button></sc-for>
+</div>
+</div>
+
+<div class="work">
+<div class="scroll">
+<table class="flips" style="font-size: {{fs}}">
+<thead><tr>
+<sc-for list="{{heads}}" as="h" hint-placeholder-count="8"><th scope="col" aria-sort="{{h.aria}}" style="width: {{h.w}}"><button type="button" onClick="{{h.sort}}" style="height: 30px; padding: 0; border: 0; background: none; color: {{h.fg}}">{{h.t}} <span style="color: {{accent}}">{{h.arrow}}</span></button></th></sc-for>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="20">
+<tr class="row" onClick="{{r.pick}}" style="height: {{rowH}}; outline: {{r.ring}}; outline-offset: -2px">
+<td style="background: {{r.bg}}"><span style="display: flex; align-items: center; gap: 9px"><svg width="10" height="10" viewBox="0 0 10 10" role="img" aria-label="{{r.riskName}}" style="flex: none"><path d="{{r.mark}}" fill="{{r.mc}}"></path></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="#a3adb2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" style="flex: none"><path d="{{r.g}}"></path></svg><button type="button" aria-expanded="{{r.open}}" style="overflow: hidden; padding: 0; border: 0; background: none; color: {{r.fg}}; font-weight: 500; text-overflow: ellipsis">{{r.n}}</button><span style="color: {{accent}}; font-size: 12px">{{r.slot}}</span></span></td>
+<td style="background: {{r.bg}}">{{r.buy}}</td>
+<td style="background: {{r.bg}}">{{r.sell}}</td>
+<td style="background: {{r.bg}}">{{r.amt}}</td>
+<td style="background: {{r.bg}}; color: #6cc47c; font-weight: 600">{{r.profit}}</td>
+<td style="background: {{r.bg}}">{{r.per}}</td>
+<td style="background: {{r.bg}}"><span style="display: flex; align-items: center; justify-content: flex-end; gap: 8px"><span style="color: #c3cbcf">{{r.time}}</span><span aria-hidden="true" style="display: flex; gap: 2px; width: 64px"><span style="width: {{r.bw}}; height: 6px; border-radius: 1px; background: #66757d"></span><span style="width: {{r.sw}}; height: 6px; border-radius: 1px; background: #b4c0c6"></span></span></span></td>
+<td style="background: {{r.bg}}"><svg width="96" height="20" viewBox="0 0 96 20" aria-hidden="true" style="display: inline-block; vertical-align: middle"><path d="{{r.spark}}" fill="none" stroke="#9fb0b8" stroke-width="1.4" stroke-linejoin="round"></path><circle cx="93" cy="{{r.sy}}" r="2" fill="#eceff0"></circle></svg></td>
+</tr>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{false}}">
+<tr><td colspan="8" style="padding: 16px 20px 18px 45px; background: #14181a; text-align: left; white-space: normal; font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; font-size: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px 36px">
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 6px; color: #c3cbcf"><sc-for list="{{d.keys}}" as="k" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 14px; height: 2px; background: {{k.c}}"></span>{{k.t}} <b style="color: #eceff0; font-weight: 600">{{k.v}}</b></span></sc-for><span style="color: #a3adb2">{{d.when}}</span></div>
+<svg viewBox="{{d.vb}}" role="img" aria-label="{{d.alt}}" onMouseMove="{{d.move}}" onMouseLeave="{{d.leave}}" style="display: block; width: 100%; height: auto; font-size: 11px"><sc-for list="{{d.ticks}}" as="t" hint-placeholder-count="3"><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{t.y}}" y2="{{t.y}}" stroke="#242a2e"></line><text x="0" y="{{t.ty}}" fill="#a3adb2">{{t.t}}</text></sc-for><path d="{{d.band}}" fill="#ffffff" fill-opacity="0.05"></path><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{d.sellY}}" y2="{{d.sellY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{d.buyY}}" y2="{{d.buyY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><path d="{{d.hi}}" fill="none" stroke="#4a86e8" stroke-width="2" stroke-linejoin="round"></path><path d="{{d.lo}}" fill="none" stroke="#c9437f" stroke-width="2" stroke-linejoin="round"></path><text x="{{d.tx}}" y="{{d.sellTy}}" fill="#eceff0">{{d.sellT}}</text><text x="{{d.tx}}" y="{{d.buyTy}}" fill="#eceff0">{{d.buyT}}</text><line x1="{{d.hx}}" x2="{{d.hx}}" y1="8" y2="{{d.yb}}" stroke="#eceff0" stroke-opacity="{{d.ho}}"></line><text x="{{d.x0}}" y="{{d.xl}}" fill="#a3adb2">{{d.from}}</text><text x="{{d.x1}}" y="{{d.xl}}" fill="#a3adb2" text-anchor="end">{{d.to}}</text></svg>
+</div>
+<div style="flex: 0 1 270px"><sc-for list="{{d.lines}}" as="l" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<div style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; color: #c3cbcf">{{d.timeText}}</p><p style="margin: 0; color: #c3cbcf">{{d.proof}}</p><button type="button" onClick="{{d.add}}" disabled="{{d.noAdd}}" style="height: 38px; margin-top: auto; border: 0; border-radius: 6px; background: {{d.btnBg}}; color: {{d.btnFg}}; font-weight: 600">{{d.addText}}</button><button type="button" onClick="{{d.full}}" style="height: 34px; border: 1px solid #3a4348; border-radius: 6px; background: none">Open the full page</button></div>
+</div>
+</td></tr>
+</sc-if>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 32px 16px; color: #c3cbcf">No flips match. Clear the name filter, or pick another risk or length.</p></sc-if>
+</div>
+
+<sc-if value="{{showPanel}}" hint-placeholder-val="{{true}}">
+<aside class="panel" aria-label="Selected flip">
+<h2 style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600">{{d.n}}</h2>
+<p style="display: flex; align-items: center; gap: 7px; margin: 4px 0 14px; color: #c3cbcf"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none"><path d="{{d.mark}}" fill="{{d.mc}}"></path></svg>{{d.riskText}}</p>
+<div style="outline: {{ring2}}; outline-offset: 6px; border-radius: 2px">
+<div style="display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 6px; color: #c3cbcf; font-size: 13px"><sc-for list="{{d.keys}}" as="k" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 2px; background: {{k.c}}"></span>{{k.t}} <b style="color: #eceff0; font-weight: 600">{{k.v}}</b></span></sc-for><span style="color: #a3adb2">{{d.when}}</span></div>
+<svg viewBox="{{d.vb}}" role="img" aria-label="{{d.alt}}" onMouseMove="{{d.move}}" onMouseLeave="{{d.leave}}" style="display: block; width: 100%; height: auto; font-size: 11px"><sc-for list="{{d.ticks}}" as="t" hint-placeholder-count="3"><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{t.y}}" y2="{{t.y}}" stroke="#242a2e"></line><text x="0" y="{{t.ty}}" fill="#a3adb2">{{t.t}}</text></sc-for><path d="{{d.band}}" fill="#ffffff" fill-opacity="0.05"></path><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{d.sellY}}" y2="{{d.sellY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{d.buyY}}" y2="{{d.buyY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><path d="{{d.hi}}" fill="none" stroke="#4a86e8" stroke-width="2" stroke-linejoin="round"></path><path d="{{d.lo}}" fill="none" stroke="#c9437f" stroke-width="2" stroke-linejoin="round"></path><text x="{{d.tx}}" y="{{d.sellTy}}" fill="#eceff0">{{d.sellT}}</text><text x="{{d.tx}}" y="{{d.buyTy}}" fill="#eceff0">{{d.buyT}}</text><line x1="{{d.hx}}" x2="{{d.hx}}" y1="8" y2="{{d.yb}}" stroke="#eceff0" stroke-opacity="{{d.ho}}"></line><text x="{{d.x0}}" y="{{d.xl}}" fill="#a3adb2">{{d.from}}</text><text x="{{d.x1}}" y="{{d.xl}}" fill="#a3adb2" text-anchor="end">{{d.to}}</text></svg>
+</div>
+<div style="margin: 16px 0 12px; outline: {{ring3}}; outline-offset: 6px; border-radius: 2px"><sc-for list="{{d.lines}}" as="l" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<p style="margin: 0 0 6px; color: #c3cbcf">{{d.timeText}}</p>
+<p style="margin: 0 0 14px; color: #c3cbcf">{{d.proof}}</p>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{d.add}}" disabled="{{d.noAdd}}" style="flex: 1; height: 40px; border: 0; border-radius: 6px; background: {{d.btnBg}}; color: {{d.btnFg}}; font-weight: 600">{{d.addText}}</button><button type="button" onClick="{{d.full}}" style="height: 40px; padding: 0 14px; border: 1px solid #3a4348; border-radius: 6px; background: none">Full page</button></div>
+</aside>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isItem}}" hint-placeholder-val="{{false}}">
+<div class="scroll" style="padding: 16px 28px 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px"><button type="button" onClick="{{back}}" style="height: 34px; padding: 0 14px; border: 1px solid #3a4348; border-radius: 6px; background: none">Back to all flips</button><span style="margin-left: auto; padding-right: 6px; color: #a3adb2">{{d.place}}</span><button type="button" onClick="{{d.prev}}" style="height: 34px; padding: 0 14px; border: 1px solid #3a4348; border-radius: 6px; background: none">Previous</button><button type="button" onClick="{{d.next}}" style="height: 34px; padding: 0 14px; border: 1px solid #3a4348; border-radius: 6px; background: none">Next flip</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 48px">
+<div style="flex: 999 1 560px; min-width: 0">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 600">{{d.n}}</h1>
+<p style="display: flex; align-items: center; gap: 7px; margin: 6px 0 20px; color: #c3cbcf"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex: none"><path d="{{d.mark}}" fill="{{d.mc}}"></path></svg>{{d.riskText}}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-bottom: 10px; color: #c3cbcf"><sc-for list="{{d.keys}}" as="k" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 14px; height: 2px; background: {{k.c}}"></span>{{k.t}} <b style="color: #eceff0; font-weight: 600">{{k.v}}</b></span></sc-for><span style="color: #a3adb2">{{d.when}}</span>
+<div role="group" aria-label="Chart period" style="display: flex; gap: 2px; margin-left: auto; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{periods}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}">{{s.t}}</button></sc-for></div></div>
+<svg viewBox="{{d.vb}}" role="img" aria-label="{{d.alt}}" onMouseMove="{{d.move}}" onMouseLeave="{{d.leave}}" style="display: block; width: 100%; height: auto; font-size: 13px"><sc-for list="{{d.ticks}}" as="t" hint-placeholder-count="3"><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{t.y}}" y2="{{t.y}}" stroke="#242a2e"></line><text x="0" y="{{t.ty}}" fill="#a3adb2">{{t.t}}</text></sc-for><path d="{{d.band}}" fill="#ffffff" fill-opacity="0.05"></path><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{d.sellY}}" y2="{{d.sellY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><line x1="{{d.x0}}" x2="{{d.x1}}" y1="{{d.buyY}}" y2="{{d.buyY}}" stroke="{{accent}}" stroke-dasharray="3 4"></line><path d="{{d.hi}}" fill="none" stroke="#4a86e8" stroke-width="2" stroke-linejoin="round"></path><path d="{{d.lo}}" fill="none" stroke="#c9437f" stroke-width="2" stroke-linejoin="round"></path><text x="{{d.tx}}" y="{{d.sellTy}}" fill="#eceff0">{{d.sellT}}</text><text x="{{d.tx}}" y="{{d.buyTy}}" fill="#eceff0">{{d.buyT}}</text><line x1="{{d.hx}}" x2="{{d.hx}}" y1="8" y2="{{d.yb}}" stroke="#eceff0" stroke-opacity="{{d.ho}}"></line><text x="{{d.x0}}" y="{{d.xl}}" fill="#a3adb2">{{d.from}}</text><text x="{{d.x1}}" y="{{d.xl}}" fill="#a3adb2" text-anchor="end">{{d.to}}</text></svg>
+</div>
+<div style="flex: 1 1 300px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">{{d.plan}}</h2>
+<div><sc-for list="{{d.lines}}" as="l" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: {{l.bt}}; color: {{l.c}}; font-size: {{l.fs}}; font-weight: {{l.fw}}; font-variant-numeric: tabular-nums"><span>{{l.k}}</span><span>{{l.v}}</span></div></sc-for></div>
+<p style="margin: 0; color: #c3cbcf">{{d.timeText}}</p>
+<p style="margin: 0; color: #c3cbcf">{{d.proof}}</p>
+<p style="margin: 0; color: #c3cbcf">{{d.costText}}</p>
+<button type="button" onClick="{{d.add}}" disabled="{{d.noAdd}}" style="height: 44px; border: 0; border-radius: 6px; background: {{d.btnBg}}; color: {{d.btnFg}}; font-weight: 600">{{d.addText}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isTests}}" hint-placeholder-val="{{false}}">
+<div class="scroll" style="padding: 28px 32px 36px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 32px">
+<div style="flex: 1 1 520px"><h1 style="margin: 0 0 8px; font-size: 32px; line-height: 1.2; font-weight: 600">{{t.head}}</h1><p style="margin: 0; max-width: 680px; color: #c3cbcf; font-size: 15px">We ran the flip finder on 46 weeks of past prices, from February 13 to December 31, 2026, and followed every quick flip it showed.</p></div>
+<div role="group" aria-label="Which flips" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #171b1e"><sc-for list="{{testTabs}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{{s.mark}}" fill="{{s.mc}}"></path></svg>{{s.t}}</button></sc-for></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 20px 40px; margin: 26px 0 28px"><sc-for list="{{t.figs}}" as="f" hint-placeholder-count="3"><div><div style="font-size: 34px; line-height: 1.15; font-weight: 600">{{f.v}}</div><div style="color: #c3cbcf">{{f.k}}</div></div></sc-for></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Profit each week, in gp</h2><span style="color: #c3cbcf">{{t.read}}</span></div>
+<svg viewBox="0 0 1180 250" role="img" aria-label="{{t.alt}}" onMouseMove="{{t.move}}" onMouseLeave="{{t.leave}}" style="display: block; width: 100%; height: auto; font-size: 12px"><sc-for list="{{t.ticks}}" as="k" hint-placeholder-count="4"><line x1="40" x2="1180" y1="{{k.y}}" y2="{{k.y}}" stroke="#242a2e"></line><text x="0" y="{{k.ty}}" fill="#a3adb2">{{k.t}}</text></sc-for><sc-for list="{{t.bars}}" as="b" hint-placeholder-count="46"><path d="{{b.p}}" fill="{{b.c}}"></path></sc-for><sc-for list="{{t.months}}" as="m" hint-placeholder-count="11"><text x="{{m.x}}" y="244" fill="#a3adb2">{{m.t}}</text></sc-for></svg>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 64px; margin-top: 30px">
+<table class="facts" style="flex: 1 1 520px; width: 100%; max-width: 680px">
+<thead><tr><th scope="col" style="width: 40%; color: #a3adb2">Quick flips</th><th scope="col" style="width: 30%; color: #a3adb2">Safe</th><th scope="col" style="width: 30%; color: #a3adb2">Risky</th></tr></thead>
+<tbody>
+<tr><th scope="row">Flips made</th><td>5,465</td><td>4,722</td></tr>
+<tr><th scope="row">Flips that made money</th><td>5,128</td><td>4,085</td></tr>
+<tr><th scope="row">Profit shown</th><td>138,435,902</td><td>229,581,515</td></tr>
+<tr><th scope="row">Profit earned</th><td>83,627,726</td><td>91,399,071</td></tr>
+<tr><th scope="row">Worst week</th><td>+599,261</td><td>+745,197</td></tr>
+<tr><th scope="row">Most gold in use at once</th><td>20,286,052</td><td>13,181,702</td></tr>
+</tbody>
+</table>
+<div style="flex: 1 1 320px; max-width: 440px"><h2 style="margin: 6px 0 10px; font-size: 16px; font-weight: 600">What the test assumes</h2><ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 18px; color: #c3cbcf"><li>You check your offers every hour, 16 hours a day.</li><li>One in four trades at your price is yours.</li><li>Gold never runs out. The budget was 1 billion gp.</li></ul></div>
+</div>
+</div>
+</sc-if>
+
+<section class="slots" aria-label="Your 8 offer slots" style="outline: {{ring4}}; outline-offset: -3px">
+<div style="align-self: center; font-variant-numeric: tabular-nums"><div style="color: #a3adb2; font-size: 13px">{{s.used}}</div><div style="font-size: 20px; line-height: 1.3; font-weight: 600; color: #6cc47c">{{s.profit}}</div><div style="color: #a3adb2; font-size: 13px">{{s.left}}</div></div>
+<sc-for list="{{slots}}" as="x" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 70px; padding: 7px 8px; border: 1px {{x.line}} #343c41; border-radius: 6px; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; font-size: 13px; font-variant-numeric: tabular-nums">
+<div style="overflow: hidden; color: {{x.fg}}; text-overflow: ellipsis; white-space: nowrap" title="{{x.n}}">{{x.n}}</div>
+<sc-if value="{{x.full}}" hint-placeholder-val="{{true}}"><div style="overflow: hidden; color: #a3adb2; text-overflow: ellipsis; white-space: nowrap">{{x.offer}}</div><div style="display: flex; align-items: center; justify-content: space-between"><span style="color: #6cc47c">{{x.profit}}</span><button type="button" onClick="{{x.drop}}" aria-label="{{x.dropText}}" style="display: grid; place-items: center; width: 24px; height: 20px; margin-right: -4px; padding: 0; border: 0; background: none"><svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true" stroke="#a3adb2" stroke-width="1.4"><path d="M1 1l7 7M8 1L1 8"></path></svg></button></div></sc-if>
+</div>
+</sc-for>
+</section>
+</div>
+
+<sc-if value="{{tour.on}}" hint-placeholder-val="{{false}}">
+<div class="tour" role="dialog" aria-label="Tour" style="position: absolute; z-index: 3; left: {{tour.x}}; top: {{tour.y}}; width: 340px; padding: 18px 20px; border-radius: 8px; background: #eceff0; color: #14181a; box-shadow: 0 16px 40px rgba(0,0,0,0.6)">
+<p style="margin: 0 0 4px; color: #4d585e; font-size: 13px">{{tour.num}} of 4</p>
+<h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">{{tour.h}}</h2>
+<p style="margin: 0 0 16px; font-size: 15px">{{tour.p}}</p>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{tour.next}}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 6px; background: #14181a; color: #ffffff; font-weight: 600">{{tour.btn}}</button><button type="button" onClick="{{tour.stop}}" style="height: 38px; padding: 0 12px; border: 0; background: none; color: #14181a">Close</button></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"click":{"editor":"enum","options":["panel","inline","page"],"default":"panel","section":"Behavior"},"dens":{"editor":"enum","options":["tight","roomy"],"default":"tight","section":"Behavior"},"accent":{"editor":"color","options":["#e3b23c","#3fb6b0","#eceff0","#f08c2e"],"default":"#e3b23c","section":"Look"},"view":{"editor":null},"tour":{"editor":null},"sel":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+/*DATA*/const D = {"rows":{"quick":[[19490,0,1082,1233,127,349,8,6.9],[8431,1,2165,2340,129,331,6.1,8],[12526,1,89670,104885,13118,2,7.2,5.3]],"quickLeft":45,"overnight":[[19490,0,1082,1233,127,699,16,13.9],[12526,1,89670,104885,13118,4,14.5,10.7],[8431,1,2165,2340,129,663,12.2,16]],"overnightLeft":46,"long":[[9470,1,727525,986746,239487,1,null,null]],"longLeft":2},"items":{"8431":{"n":"Bagged plant 1","c":"f","v":21744,"h":[2350,2345,2331,2353,2340,2343,2362,2362,2362,2362,2378,2397,2399,2360,2360,2360,2299,2338,2363,2399,2387,2387,2387,2381],"l":[2139,2140,2140,2140,2140,2140,2140,2140,2132,2149,2149,2133,2183,2183,2168,2133,2133,2133,2316,2171,2136,2136,2150,2135],"H":[2117,2188,2394,2383,2352,2340,2345,2382,2394,2397,2392,2370,2314,2317,2312,2287,2241,2281,2286,2285,2287,2287,2202,2200,2120,2141,2188,2190,2191,2142,2186,2226,2356,2314,2378,2345,2342,2348,2384,2365,2346,2384],"L":[1962,1927,2013,2145,2142,2143,2142,2169,2143,2146,2180,2188,2192,2156,2142,2142,2142,2142,2142,2142,2143,2143,2142,2130,1953,2017,1955,1966,2041,2034,2032,2033,2061,2132,2073,2153,2140,2140,2143,2145,2150,2136]},"9470":{"n":"Gnome scarf","c":"o","v":87,"h":[755000,733964,731001,742337,752500,755000,755000,744393,754350,767143,757554,767143,767143,767143,767143,767143,728786,776270,775907,772986,775907,805498,770727,769348],"l":[711526,711526,711526,711526,711526,711528,711528,711526,711526,711528,713002,713002,711529,711529,711526,711526,711526,713002,713002,711526,711526,711526,717784,727524],"H":[1170660,1174459,1138887,1126325,1113961,1120209,1094690,1086904,1040462,1048983,1023635,1006615,1008271,968693,931993,889509,909028,851213,846669,845948,839553,846541,856594,791216,829040,812816,795831,797983,804729,779618,781322,785286,774423,782273,787944,746934,738434,749757,759469,767143,769819,783162],"L":[1079203,1073443,1072689,1100682,1082144,1003535,1015143,952395,926988,987269,938663,938223,929195,863513,874721,850357,829260,777255,804111,792987,796542,793070,811972,792088,784510,741705,758871,777000,749519,734600,711716,723054,716208,723210,722751,725610,711526,711528,712370,711529,712707,720086]},"12526":{"n":"Fury ornament kit","c":"r","v":174,"h":[97892,114829,102605,136971,112931,108372,130461,101584,105980,99384,89695,93297,123333,125604,115208,95140,97728,104315,94431,120127,110298,105776,110305,106788],"l":[84065,75035,76605,89622,78286,78642,88933,78209,94840,94840,80000,79696,97372,79696,95364,84114,84950,87466,87239,99384,93440,86676,87641,87767],"H":[123294,110448,106864,91107,126153,148176,137490,100998,97369,115909,109907,119651,127948,135840,109558,96347,102675,113881,167117,239017,133731,94223,121902,196937,180021,130399,92943,109920,155859,127889,109569,119163,111033,95677,126879,114197,112772,114519,96778,115619,105550,108078],"L":[82506,88867,92792,74472,77404,71805,77044,83066,81888,78037,82804,92787,96357,98047,86628,80278,83944,88427,103988,80578,89603,91519,88894,112151,99337,100847,90411,89359,109689,93116,91425,97913,101618,88113,97329,106860,82880,80638,83634,91949,88156,89256]},"19490":{"n":"Dragon javelin(p++)","c":"a","v":24230,"h":[1425,1266,1370,1375,1375,1286,1260,1269,1270,1275,1273,1253,1207,1269,1259,1267,1159,1164,1182,1108,1144,1217,1224,1253],"l":[1273,1178,1168,1208,933,931,1153,967,961,968,968,963,961,1003,1024,1024,1024,1024,1024,1024,1024,1025,1165,1062],"H":[1052,1058,1058,1016,1057,1044,1050,1031,1027,994,998,996,1058,1067,1068,1091,1068,1082,1166,1166,1142,1105,1094,1088,1079,1083,1096,1141,1179,1352,1689,1689,1938,1834,1523,1481,1380,1275,1269,1248,1151,1225],"L":[923,924,938,927,926,948,957,957,929,932,935,936,946,949,1031,1025,1052,1074,1056,1064,1021,1011,991,1000,991,991,992,1089,1165,1267,1191,1174,1277,1230,1194,1256,1198,968,964,999,1024,1062]}},"tests":{"safe":{"profit":83627726,"shown":138435902,"weeks":46,"weeksWon":46,"flips":5465,"flipsWon":5128,"w":[972799,1695789,2266722,2380721,1230557,1437325,1131550,1096987,1048775,599261,942246,1367864,1115916,992697,1256507,1299960,1376332,1758648,2017232,1259277,2061063,2084034,2048724,2145965,2095430,1706198,1775721,1796785,1327970,1383622,1493791,1098648,1770161,2521635,2434441,2226200,2455824,2673114,2901999,2385705,3052678,2978693,2581576,1964058,2503576,2912950]},"risky":{"profit":91399071,"shown":229581515,"weeks":46,"weeksWon":46,"flips":4722,"flipsWon":4085,"w":[2226509,2108752,3194834,2107100,1388133,1798837,1739661,1707196,1509279,1271119,1265149,2109775,2005954,1297099,2740468,957159,2132609,1471933,1960678,1951247,2733081,2342006,2536962,2312396,2685936,2007161,1710869,1751062,1510987,1410642,1180235,1229609,1816298,1791069,2215273,2869759,3098597,2567222,1799571,1688245,2458083,2652950,2228634,2045955,745197,3067781]}}};/*END*/
+const full = (n) => Math.round(n).toLocaleString('en-US');
+const short = (n) => n >= 1e6 ? +(n / 1e6).toFixed(n >= 1e7 ? 0 : 2) + 'M' : n >= 1e4 ? +(n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : full(n);
+const SAFE = 'M5 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', RISKY = 'M5 .8L9.6 9H.4z', GREEN = '#58b368', ORANGE = '#e8924a';
+const GLYPH = { t: 'M4 2h8v12H4zM6 5h4M6 8h4M6 11h2', w: 'M3 13L13 3M3 9l4 4M10 3h3v3', a: 'M2 14L13 3M9 3h4v4M2 11v3h3', j: 'M8 14a4.3 4.3 0 1 0 0-8.6A4.3 4.3 0 0 0 8 14zM6 2h4L8 5.2z', p: 'M6 2h4M7 2v4l-3 6a1.4 1.4 0 0 0 1.3 2h5.4A1.4 1.4 0 0 0 12 12L9 6V2', f: 'M3 13C3 6 7 3 13 3c0 6-3 10-9 10M3 13l5-5', r: 'M5 2L2 5l2 2v7h8V7l2-2-3-3c-1 2-5 2-6 0z', o: 'M8 2l5 3v6l-5 3-5-3V5zM3 5l5 3 5-3M8 8v6' };
+const LENS = { quick: ['Quick', 16], overnight: ['Overnight', 32], long: ['Long term', 0] };
+// How often flips made money in the site's own tests
+const WON = { quick: ['9 in 10', '7 in 8'], overnight: ['9 in 10', '5 in 6'], long: ['9 in 10', '4 in 5'] };
+const readGold = (text) => { const m = /^([\d.]+)\s*([kmb]?)/i.exec(text.replace(/,/g, '').trim()); const n = m ? parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2].toLowerCase()] || 1) : 0; return n > 0 ? n : null; };
+const line = (v, x, y) => v.map((n, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(n).toFixed(1)).join('');
+const COLS = [['Item', 'n', '26%'], ['Buy at', 'buyN', '9%'], ['Sell at', 'sellN', '9%'], ['Amount', 'amtN', '9%'], ['Profit', 'profitN', '10%'], ['Per hour', 'perN', '10%'], ['Time to fill', 'timeN', '16%'], ['Last 24 hours', null, '11%']];
+const TOUR = [
+  ['Start with a row', 'Each row is an item to buy low and sell high in the game’s market. This one says: buy 349 at 1,082 coins each, then sell them at 1,233.', '200px', '172px'],
+  ['See the gap', 'Blue is what buyers pay. Pink is what sellers get. The dashed lines are your two offers, and the profit comes from the gap between them.', 'calc(100% - 732px)', '150px'],
+  ['Count the profit', 'The game takes 2% of each sale. After that you keep 127 coins on each item, or 44,323 on all of them.', 'calc(100% - 732px)', '390px'],
+  ['Fill a slot', 'A player can have 8 offers open at once. Add this flip to a slot, and the strip adds up the gold you use and the profit you expect.', '380px', 'calc(100% - 330px)'],
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const sel = Number(props.sel) || D.rows.quick[0][0];
+    const slots = Array(8).fill(null);
+    [5698, 10372, 20727].forEach((id, i) => { const r = D.rows.quick.find((x) => x[0] === id); if (r) slots[i] = this.toSlot(this.toFlip(r, 1e7, 'quick')); });
+    this.state = { view: props.view || 'flips', len: 'quick', risk: 'all', dens: null, q: '', sort: null, sel, open: props.click === 'inline' ? sel : null, budget: 1e7, btext: '10,000,000', slots, tour: Number(props.tour) || 0, period: '7 days', hover: null, test: 'safe', week: null };
+  }
+  toFlip([id, risk, buy, sell, margin, most, hb, hs], budget, len) {
+    const amt = Math.min(most, Math.floor(budget * (len === 'long' ? 0.1 : 0.25) / buy)), k = amt / most;
+    const b = hb === null ? null : hb * k, s = hs === null ? null : hs * k, cost = amt * buy, profit = amt * margin;
+    return { id, risk, buyN: buy, sellN: sell, margin, amtN: amt, b, s, cost, profitN: profit, timeN: b === null ? 1e9 : b + s, perN: b === null ? -1 : profit / Math.max(b + s, 0.5), rank: profit / (cost / budget + 1 / 8), n: D.items[id].n };
+  }
+  toSlot(f) { return { id: f.id, n: f.n, offer: full(f.amtN) + ' at ' + full(f.buyN), cost: f.cost, profit: f.profitN }; }
+  seg(list, now, set) { return list.map(([v, t, extra]) => ({ t, on: now === v, pick: () => set(v), bg: now === v ? '#2d353a' : 'transparent', fg: now === v ? '#ffffff' : '#b6bfc4', ...extra })); }
+  chart(f, W, H, period) {
+    const it = D.items[f.id], day = period === '24 hours', hi = day ? it.h : it.H, lo = day ? it.l : it.L, n = hi.length;
+    const x0 = 50, x1 = W - 76, yb = H - 24, all = [...hi, ...lo, f.buyN, f.sellN];
+    const min = Math.min(...all), max = Math.max(...all), y = (v) => 12 + (max - v) / (max - min || 1) * (yb - 20), x = (i) => x0 + i / (n - 1) * (x1 - x0);
+    const up = line(hi, x, y), dn = line(lo, x, y), sellY = y(f.sellN), buyY = y(f.buyN), push = Math.max(0, 15 - (buyY - sellY)) / 2;
+    const at = this.state.hover === null ? n - 1 : Math.min(this.state.hover, n - 1), when = new Date(1798840800000 - (n - 1 - at) * (day ? 1 : 4) * 3600e3);
+    return {
+      vb: '0 0 ' + W + ' ' + H, x0, x1, tx: x1 + 8, yb, xl: H - 6, hi: up, lo: dn, band: up + lo.map((v, i) => 'L' + x(n - 1 - i).toFixed(1) + ' ' + y(lo[n - 1 - i]).toFixed(1)).join('') + 'Z',
+      sellY, buyY, sellTy: sellY + 4 - push, buyTy: buyY + 4 + push, sellT: 'Sell ' + short(f.sellN), buyT: 'Buy ' + short(f.buyN),
+      ticks: [max, (max + min) / 2, min].map((v) => ({ y: y(v), ty: y(v) + 4, t: short(v) })), hx: x(at), ho: this.state.hover === null ? 0 : 0.5,
+      from: day ? 'Dec 31, 4 PM' : 'Dec 25', to: day ? 'Jan 1, 4 PM' : 'Jan 1', alt: 'What buyers paid and sellers got for ' + f.n + ' over ' + period + ', with the two offers marked',
+      keys: [{ c: '#4a86e8', t: 'Buyers pay', v: full(hi[at]) }, { c: '#c9437f', t: 'Sellers get', v: full(lo[at]) }],
+      when: this.state.hover === null ? '' : when.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric' }),
+      move: (e) => { const b = e.currentTarget.getBoundingClientRect(), p = ((e.clientX - b.left) / b.width * W - x0) / (x1 - x0); this.setState({ hover: Math.max(0, Math.min(n - 1, Math.round(p * (n - 1)))) }); },
+      leave: () => this.setState({ hover: null }),
+    };
+  }
+  tests() {
+    const T = D.tests[this.state.test], safe = this.state.test === 'safe', w = T.w, top = 3300000, y = (v) => 222 - v / top * 210, step = 1140 / w.length, day = (i) => new Date(Date.UTC(2026, 1, 13 + i * 7));
+    const name = (d, o) => d.toLocaleDateString('en-US', { timeZone: 'UTC', ...o }), at = this.state.week, pct = (a, b) => Math.round(a / b * 100) + '%';
+    return {
+      head: pct(T.flipsWon, T.flips) + ' of ' + this.state.test + ' flips made money',
+      figs: [{ v: T.weeksWon + ' of ' + T.weeks, k: 'weeks ended with a profit' }, { v: full(T.flipsWon), k: 'of ' + full(T.flips) + ' flips made money' }, { v: pct(T.profit, T.shown), k: 'of the profit shown was earned, since some offers fill late or not at all' }],
+      ticks: [0, 1e6, 2e6, 3e6].map((v) => ({ y: y(v), ty: y(v) + 4, t: v ? v / 1e6 + 'M' : '0' })),
+      bars: w.map((v, i) => { const a = 40 + i * step + 1.5, b = a + step - 3, h = y(v); return { p: 'M' + a + ' 222V' + (h + 3) + 'Q' + a + ' ' + h + ' ' + (a + 3) + ' ' + h + 'H' + (b - 3) + 'Q' + b + ' ' + h + ' ' + b + ' ' + (h + 3) + 'V222Z', c: at === i ? '#9be0a8' : '#58b368' }; }),
+      months: w.map((v, i) => ({ i, d: day(i) })).filter(({ i, d }) => i === 0 || d.getUTCMonth() !== day(i - 1).getUTCMonth()).map(({ i, d }) => ({ x: 42 + i * step, t: name(d, { month: 'short' }) })),
+      read: at === null ? 'Point at a bar to read it' : 'Week of ' + name(day(at), { month: 'short', day: 'numeric' }) + ': +' + full(w[at]),
+      alt: 'Weekly profit of ' + (safe ? 'safe' : 'risky') + ' quick flips. All 46 weeks are above zero.',
+      move: (e) => { const b = e.currentTarget.getBoundingClientRect(); this.setState({ week: Math.max(0, Math.min(w.length - 1, Math.floor(((e.clientX - b.left) / b.width * 1180 - 40) / step))) }); },
+      leave: () => this.setState({ week: null }),
+    };
+  }
+  renderVals() {
+    const S = this.state, set = (o) => this.setState(o), accent = this.props.accent ?? '#e3b23c', click = this.props.click ?? 'panel', dens = S.dens ?? this.props.dens ?? 'tight', tight = dens === 'tight';
+    const all = D.rows[S.len].map((r) => this.toFlip(r, S.budget, S.len)).filter((f) => f.amtN > 0).sort((a, b) => b.rank - a.rank);
+    let list = all.filter((f) => (S.risk === 'all' || (S.risk === 'safe') === !f.risk) && f.n.toLowerCase().includes(S.q.trim().toLowerCase()));
+    if (S.sort) { const { k, dir } = S.sort; list = [...list].sort((a, b) => (k === 'n' ? a.n.localeCompare(b.n) : a[k] - b[k]) * dir); }
+    const cur = list.find((f) => f.id === S.sel) || all.find((f) => f.id === S.sel) || list[0] || all[0];
+    const go = (id) => set({ sel: id, hover: null }), slotOf = (id) => S.slots.findIndex((x) => x && x.id === id), free = S.slots.indexOf(null), mine = slotOf(cur.id);
+    const ring = (n) => S.tour === n ? '2px solid ' + accent : 'none', max = LENS[S.len][1];
+    const rows = list.map((f) => {
+      const it = D.items[f.id], mid = it.h.map((v, i) => (v + it.l[i]) / 2), lo = Math.min(...mid), hi = Math.max(...mid), y = (v) => 17 - (v - lo) / (hi - lo || 1) * 14, on = f.id === cur.id && click !== 'page', open = click === 'inline' && S.open === f.id, slot = slotOf(f.id);
+      return {
+        n: f.n, g: GLYPH[it.c], risk: f.risk, riskName: f.risk ? 'Risky' : 'Safe', mark: f.risk ? RISKY : SAFE, mc: f.risk ? ORANGE : GREEN, buy: full(f.buyN), sell: full(f.sellN), amt: full(f.amtN), profit: '+' + full(f.profitN), per: f.b === null ? '–' : full(f.perN),
+        time: f.b === null ? '1 day + 2 weeks' : Math.max(1, Math.round(f.b)) + 'h + ' + Math.max(1, Math.round(f.s)) + 'h', bw: f.b === null ? '0' : f.b / max * 62 + 'px', sw: f.b === null ? '0' : f.s / max * 62 + 'px',
+        spark: line(mid, (i) => 2 + i / 23 * 91, y), sy: y(mid[23]), slot: slot < 0 ? '' : 'Slot ' + (slot + 1), open, bg: on && (click === 'panel' || open) ? '#22292d' : 'transparent', fg: on && (click === 'panel' || open) ? accent : '#eceff0', ring: S.tour === 1 && f.id === cur.id ? '2px solid ' + accent : 'none',
+        pick: () => { if (click === 'inline') set({ sel: f.id, open: S.open === f.id ? null : f.id, hover: null }); else if (click === 'page') set({ sel: f.id, view: 'item', hover: null }); else go(f.id); },
+      };
+    });
+    const tax = cur.sellN - cur.buyN - cur.margin, hrs = (h) => h < 1 ? 'under an hour' : 'about ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours'), place = list.findIndex((f) => f.id === cur.id);
+    const L = (k, v, top, big) => ({ k, v, bt: top ? '1px solid #3a4348' : '0', c: big ? '#6cc47c' : top ? '#eceff0' : '#c3cbcf', fs: big ? '18px' : '14px', fw: top ? 600 : 400 });
+    const size = S.view === 'item' ? [820, 490, S.period] : click === 'inline' ? [520, 190, '7 days'] : [332, 200, '7 days'];
+    const noAdd = mine >= 0 || free < 0;
+    const d = {
+      ...this.chart(cur, ...size), n: cur.n, mark: cur.risk ? RISKY : SAFE, mc: cur.risk ? ORANGE : GREEN,
+      riskText: cur.risk ? 'Risky: bigger margin, but the price moves more' : 'Safe: steady price, plenty of trades',
+      plan: 'Buy ' + full(cur.amtN) + ', then sell them',
+      lines: [L('Sell at', full(cur.sellN)), L('Buy at', '−' + full(cur.buyN)), L(tax ? '2% tax' : 'Tax (this item has none)', tax ? '−' + full(tax) : '0'), L('You keep, each', full(cur.margin), true), L('On all ' + full(cur.amtN), '+' + full(cur.profitN), true, true)],
+      timeText: cur.b === null ? 'Up to a day to buy, and up to 2 weeks to sell.' : hrs(cur.b).replace(/^a|^u/, (c) => c.toUpperCase()) + ' to buy, then ' + hrs(cur.s) + ' to sell.',
+      proof: 'In tests, ' + WON[S.len][cur.risk] + (cur.risk ? ' risky ' : ' safe ') + LENS[S.len][0].toLowerCase() + ' flips made money.',
+      costText: 'You need ' + full(cur.cost) + ' gp for this. ' + full(D.items[cur.id].v) + ' were traded in the last 24 hours.',
+      noAdd, addText: mine >= 0 ? 'In slot ' + (mine + 1) : free < 0 ? 'All 8 slots are full' : 'Add to slot ' + (free + 1), btnBg: noAdd ? '#2d353a' : accent, btnFg: noAdd ? '#c3cbcf' : '#14110a',
+      add: () => { if (!noAdd) set({ slots: S.slots.map((x, i) => i === free ? this.toSlot(cur) : x) }); },
+      full: () => set({ view: 'item', hover: null }), place: place < 0 ? '' : 'Flip ' + (place + 1) + ' of ' + list.length,
+      next: () => list.length && go(list[(place + 1) % list.length].id), prev: () => list.length && go(list[(Math.max(place, 0) - 1 + list.length) % list.length].id),
+    };
+    const used = S.slots.reduce((s, x) => s + (x ? x.cost : 0), 0), gain = S.slots.reduce((s, x) => s + (x ? x.profit : 0), 0), count = S.slots.filter(Boolean).length, rest = S.budget - used;
+    const page = (t, v, tip) => ({ t, off: !v, tip: tip || '', bg: v && (S.view === v || (v === 'flips' && S.view === 'item')) ? '#22292d' : 'transparent', fg: !v ? '#87939a' : S.view === v ? accent : '#eceff0', go: () => v && set({ view: v, tour: 0 }) });
+    const later = 'Not drawn yet', step = TOUR[S.tour - 1];
+    return {
+      accent, isFlips: S.view === 'flips', isItem: S.view === 'item', isTests: S.view === 'tests', showPanel: click === 'panel', rows, d, none: !rows.length, count: list.length, left: D.rows[S.len + 'Left'], budgetFull: full(S.budget), btext: S.btext, q: S.q,
+      nav: [page('Flips', 'flips'), page('Market lists', null, later), page('Watchlist', null, later), page('Death’s Coffer', null, later), page('Item sets', null, later), page('Decanting', null, later), page('Kit costs', null, later), page('Test results', 'tests')],
+      setBudget: (e) => { const t = e.target.value, n = readGold(t); set({ btext: t, ...(n ? { budget: n } : {}) }); }, setQ: (e) => set({ q: e.target.value }),
+      lens: this.seg(Object.entries(LENS).map(([k, v]) => [k, v[0]]), S.len, (v) => set({ len: v, hover: null })),
+      risks: this.seg([['all', 'All ' + all.length, { w: 0 }], ['safe', 'Safe ' + all.filter((f) => !f.risk).length, { w: 10, mark: SAFE, mc: GREEN }], ['risky', 'Risky ' + all.filter((f) => f.risk).length, { w: 10, mark: RISKY, mc: ORANGE }]], S.risk, (v) => set({ risk: v })),
+      denses: this.seg([['tight', 'Tight'], ['roomy', 'Roomy']], dens, (v) => set({ dens: v })), fs: tight ? '14px' : '15px', rowH: tight ? '28px' : '40px',
+      periods: this.seg([['24 hours', '24 hours'], ['7 days', '7 days']], S.period, (v) => set({ period: v, hover: null })),
+      testTabs: this.seg([['safe', 'Safe flips', { mark: SAFE, mc: GREEN }], ['risky', 'Risky flips', { mark: RISKY, mc: ORANGE }]], S.test, (v) => set({ test: v, week: null })),
+      heads: COLS.map(([t, k, w]) => { const on = S.sort && S.sort.k === k && k; return { t, w, fg: on ? '#ffffff' : '#a3adb2', arrow: on ? (S.sort.dir < 0 ? '↓' : '↑') : '', aria: on ? (S.sort.dir < 0 ? 'descending' : 'ascending') : 'none', sort: () => { if (!k) return; const first = k === 'n' || k === 'timeN' ? 1 : -1; set({ sort: !on ? { k, dir: first } : S.sort.dir === first ? { k, dir: -first } : null }); } }; }),
+      back: () => set({ view: 'flips', hover: null }), t: S.view === 'tests' ? this.tests() : {},
+      s: { used: count + ' of 8 slots, ' + short(used) + ' gp used', profit: '+' + full(gain) + ' gp', left: rest >= 0 ? short(rest) + ' gp left' : short(-rest) + ' gp over budget' },
+      slots: S.slots.map((x, i) => x ? { full: true, n: x.n, offer: x.offer, profit: '+' + full(x.profit), line: 'solid', fg: '#eceff0', dropText: 'Empty slot ' + (i + 1), drop: () => set({ slots: S.slots.map((z, j) => j === i ? null : z) }) } : { full: false, n: 'Slot ' + (i + 1), line: 'dashed', fg: '#87939a' }),
+      ring2: ring(2), ring3: ring(3), ring4: ring(4), startTour: () => set({ tour: 1, view: 'flips', len: 'quick', risk: 'all', q: '', sort: null, sel: 19490, budget: 1e7, btext: '10,000,000', open: click === 'inline' ? 19490 : null }),
+      tour: step ? { on: true, num: S.tour, h: step[0], p: step[1], x: step[2], y: step[3], btn: S.tour === 4 ? 'Done' : 'Next', next: () => set({ tour: S.tour === 4 ? 0 : S.tour + 1 }), stop: () => set({ tour: 0 }) } : { on: false },
+    };
+  }
+}
+</script>
+</body>
+</html>
