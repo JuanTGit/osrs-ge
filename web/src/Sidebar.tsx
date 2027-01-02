@@ -6,7 +6,7 @@ import { Tour } from "./Tour.js";
 
 export function Sidebar() {
 	const menu = useRef<HTMLDivElement>(null);
-	const { pathname } = useLocation();
+	const { pathname, key } = useLocation();
 
 	// On a phone the menu scrolls sideways, and this page's link can be out of view
 	useEffect(() => {
@@ -26,7 +26,8 @@ export function Sidebar() {
 			<Link className="brand" to="/">
 				OSRS item tracker
 			</Link>
-			<Search />
+			{/* Starts again, empty and closed, once it has opened a page */}
+			<Search key={pathname === "/item" ? key : pathname} />
 			<div ref={menu} className="menu">
 				<nav aria-label="Pages">
 					{PAGES.map(({ path, name, isOutline }) => (

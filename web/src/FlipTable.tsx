@@ -1,21 +1,18 @@
 // The table of flips. Clicking a title sorts by that column.
 
-import { useState } from "react";
 import type { FlipLength } from "../../client/budget.js";
 import { formatFull, formatGain, getTone } from "../../client/format.js";
-import { getHours, getPerHour, type Row } from "./flips.js";
+import {
+	type Column,
+	getHours,
+	getPerHour,
+	isAscending,
+	type Row,
+	type Sort,
+} from "./flips.js";
 import { ItemIcon } from "./ItemIcon.js";
 import { Mark } from "./Mark.js";
 import { findSlot, useSlots } from "./Slots.js";
-
-// ---------- Columns and sorting ----------
-
-interface Column {
-	title: string;
-	width: string;
-	value?: (flip: Row) => number | string; // what it's sorted by
-	isLowestBest?: boolean; // instead of the highest
-}
 
 const COLUMNS: Column[] = [
 	{ title: "Item", width: "26%", value: (flip) => flip.name, isLowestBest: true },
@@ -32,28 +29,6 @@ const COLUMNS: Column[] = [
 	},
 	{ title: "Last 24 hours", width: "11%" },
 ];
-
-interface Sort {
-	column: Column;
-	isReversed: boolean; // the best ones last
-}
-
-const isAscending = ({ column, isReversed }: Sort) =>
-	(column.isLowestBest ?? false) !== isReversed;
-
-// Rows with the same value stay in the usual order
-function sortRows(rows: Row[], sort: Sort | null): Row[] {
-	const value = sort?.column.value;
-	if (!sort || !value) return rows;
-
-	const direction = isAscending(sort) ? 1 : -1;
-	return rows.toSorted((a, b) => {
-		const [first, second] = [value(a), value(b)];
-		return typeof first === "string"
-			? first.localeCompare(String(second)) * direction
-			: (first - Number(second)) * direction;
-	});
-}
 
 // ---------- Cells ----------
 
@@ -111,25 +86,27 @@ function Last24Hours({ prices }: { prices: (number | null)[] }) {
 
 interface FlipTableProps {
 	rows: Row[];
+	sort: Sort | null; // how they're sorted
+	onSort: (sort: Sort | null) => void;
 	length: FlipLength;
 	isRoomy: boolean;
-	pickedId: number | null;
+	pickedId: number | undefined;
 	onPick: (id: number, isKeyboard: boolean) => void;
 }
 
 export function FlipTable({
 	rows,
+	sort,
+	onSort,
 	length,
 	isRoomy,
 	pickedId,
 	onPick,
 }: FlipTableProps) {
-	const [sort, setSort] = useState<Sort | null>(null);
-
 	// Best first, then the other way around, then back to the usual order
 	function sortBy(column: Column): void {
-		if (sort?.column !== column) setSort({ column, isReversed: false });
-		else setSort(sort.isReversed ? null : { column, isReversed: true });
+		if (sort?.column !== column) onSort({ column, isReversed: false });
+		else onSort(sort.isReversed ? null : { column, isReversed: true });
 	}
 
 	function describeSort(column: Column) {
@@ -161,7 +138,7 @@ export function FlipTable({
 				</tr>
 			</thead>
 			<tbody>
-				{sortRows(rows, sort).map((flip) => (
+				{rows.map((flip) => (
 					// Pressing the name's button also counts as a click on its row. From
 					// the keyboard, such a click has no `detail`.
 					<tr

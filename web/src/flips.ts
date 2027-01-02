@@ -18,11 +18,15 @@ export const LENGTHS: Choice<FlipLength>[] = [
 	{ value: "long", label: "Long term" },
 ];
 
-export interface ListedFlip extends Flip {
+// A flip with its item, and the list that it's on
+export interface ItemFlip extends Flip {
 	id: number;
 	name: string;
-	icon: string;
 	risk: Risk;
+}
+
+export interface ListedFlip extends ItemFlip {
+	icon: string;
 	rank: number; // the highest goes first
 	last24h: (number | null)[]; // a price for each hour, or null without trades
 }
@@ -34,6 +38,13 @@ export interface Flips {
 	risky: ListedFlip[];
 	learned: ListedFlip[]; // only for long-term flips
 	leftOut: { id: number; name: string; reason: string }[];
+}
+
+// They stay on the page while other ones load, so they know what they're for
+export interface FoundFlips extends Flips {
+	query: string;
+	budget: number;
+	length: FlipLength;
 }
 
 export interface Row extends ListedFlip {
@@ -55,6 +66,57 @@ export function getRows({ safe, risky, learned }: Flips, list: List): Row[] {
 		.map((flip) => ({ ...flip, risks: risks.get(flip.id) ?? [flip.risk] }))
 		.filter(({ risk, risks }) => list !== "all" || risk === risks[0])
 		.sort((a, b) => b.rank - a.rank);
+}
+
+// ---------- What the table shows ----------
+
+export interface Column {
+	title: string;
+	width: string;
+	value?: (flip: Row) => number | string; // what it's sorted by
+	isLowestBest?: boolean; // instead of the highest
+}
+
+export interface Sort {
+	column: Column;
+	isReversed: boolean; // the best ones last
+}
+
+export const isAscending = ({ column, isReversed }: Sort) =>
+	(column.isLowestBest ?? false) !== isReversed;
+
+// Rows with the same value stay in the usual order
+function sortRows(rows: Row[], sort: Sort | null): Row[] {
+	const value = sort?.column.value;
+	if (!sort || !value) return rows;
+
+	const direction = isAscending(sort) ? 1 : -1;
+	return rows.toSorted((a, b) => {
+		const [first, second] = [value(a), value(b)];
+		return typeof first === "string"
+			? first.localeCompare(String(second)) * direction
+			: (first - Number(second)) * direction;
+	});
+}
+
+export interface View {
+	list: List;
+	name: string; // only items with this in their name
+	sort: Sort | null; // null is the usual order
+}
+
+// Only long-term flips have a learned list
+export const getList = (picked: List, length: FlipLength): List =>
+	picked === "learned" && length !== "long" ? "all" : picked;
+
+// The rows of the table, from top to bottom
+export function getTableRows(flips: FoundFlips, view: View): Row[] {
+	const text = view.name.trim().toLowerCase();
+	const rows = getRows(flips, getList(view.list, flips.length));
+	return sortRows(
+		rows.filter(({ name }) => name.toLowerCase().includes(text)),
+		view.sort,
+	);
 }
 
 // ---------- Numbers ----------

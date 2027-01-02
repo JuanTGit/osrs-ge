@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import type { FlipLength } from "../../client/budget.js";
 import { formatFull } from "../../client/format.js";
 import { BudgetBox } from "./BudgetBox.js";
 import { type Choice, Choices } from "./Choices.js";
+import { useFinder } from "./Finder.js";
 import { FlipPanel } from "./FlipPanel.js";
 import { FlipTable } from "./FlipTable.js";
 import {
+	getList,
 	getRows,
+	getTableRows,
 	LENGTHS,
 	type List,
 	RISK_NAMES,
@@ -21,9 +23,6 @@ import { Mark } from "./Mark.js";
 import { load, save } from "./saved.js";
 import { useSlots } from "./Slots.js";
 import { useFlips } from "./useFlips.js";
-
-const readLength = (text: string | null): FlipLength =>
-	LENGTHS.find(({ value }) => value === text)?.value ?? "overnight";
 
 const ROW_HEIGHTS: Choice<"tight" | "roomy">[] = [
 	{ value: "tight", label: "Tight" },
@@ -39,56 +38,50 @@ const time = new Intl.DateTimeFormat("en-US", {
 });
 
 export function FlipsPage() {
-	// What's in the address goes before what was saved
 	const [address, setAddress] = useSearchParams();
 	const { budget, setBudget } = useSlots();
-	const [length, setLength] = useState(() =>
-		readLength(address.get("length") ?? load("flip-length")),
-	);
+	const finder = useFinder();
+	const { length, name, sort, pickedId, pick } = finder;
 	const [rowHeight, setRowHeight] = useState(() =>
 		load("flip-rows") === "roomy" ? "roomy" : "tight",
 	);
-
-	const [pickedList, setPickedList] = useState<List>("all");
-	const [name, setName] = useState("");
-	const [pickedId, setPickedId] = useState<number | null>(null);
 	const [isReading, setIsReading] = useState(false); // the pointer is over them
 
 	const { flips, isOld, problem } = useFlips(budget, length, isReading);
 
 	// Keeps the address up to date, so the page can be bookmarked
 	useEffect(() => {
-		save("flip-length", length);
 		const query = `budget=${budget}&length=${length}`;
 		if (address.toString() !== query) setAddress(query, { replace: true });
 	}, [budget, length, address, setAddress]);
 
-	// Only long-term flips have a learned list
-	const isLong = (flips?.length ?? length) === "long";
-	const list = pickedList === "learned" && !isLong ? "all" : pickedList;
+	const shownLength = flips?.length ?? length;
+	const list = getList(finder.list, shownLength);
 	const risks: Risk[] = ["safe", "risky"];
-	if (isLong) risks.push("learned");
+	if (shownLength === "long") risks.push("learned");
 
 	const allRows = flips ? getRows(flips, "all") : [];
 	const listRows = flips ? getRows(flips, list) : [];
-	const rows = listRows.filter((row) =>
-		row.name.toLowerCase().includes(name.trim().toLowerCase()),
-	);
+	const rows = flips ? getTableRows(flips, finder) : [];
 
 	// An item can have other numbers on another list, so this list goes first. The
 	// first row is picked at the start, and when the picked one is gone.
 	const findPicked = (rows: Row[]) => rows.find(({ id }) => id === pickedId);
-	const picked = findPicked(listRows) ?? findPicked(allRows);
-	const [first] = rows;
-	if (first && !picked) setPickedId(first.id);
+	const picked = findPicked(listRows) ?? findPicked(allRows) ?? rows[0];
+
+	// It stays picked when new prices change the order
+	const shownId = picked?.id ?? null;
+	useEffect(() => {
+		if (shownId !== null) pick({ pickedId: shownId });
+	}, [shownId]);
 
 	const work = useRef<HTMLDivElement>(null);
 	const panel = useRef<HTMLElement>(null);
 
 	// From the keyboard, the panel is next, and Escape goes back to the row. On a
 	// small screen the panel is below the table, so this shows it.
-	function pick(id: number, isKeyboard: boolean): void {
-		setPickedId(id);
+	function pickRow(id: number, isKeyboard: boolean): void {
+		pick({ pickedId: id });
 		if (isKeyboard) panel.current?.focus();
 		else panel.current?.scrollIntoView({ block: "nearest" });
 	}
@@ -97,6 +90,11 @@ export function FlipsPage() {
 		const button = '.flips [aria-current="true"]';
 		work.current?.querySelector<HTMLButtonElement>(button)?.focus();
 	}
+
+	// So does coming back from another page
+	useEffect(() => {
+		if (pickedId !== null) goBackToRow();
+	}, []);
 
 	// "Safe 15", or only "Safe" before there are any flips
 	const count = (which: List) => flips && ` ${getRows(flips, which).length}`;
@@ -144,13 +142,13 @@ export function FlipsPage() {
 					title="How long a flip may take"
 					choices={LENGTHS}
 					picked={length}
-					onPick={setLength}
+					onPick={(length) => pick({ length })}
 				/>
 				<Choices
 					title="Risk"
 					choices={lists}
 					picked={list}
-					onPick={setPickedList}
+					onPick={(list) => pick({ list })}
 				/>
 				<input
 					className="filter"
@@ -160,7 +158,7 @@ export function FlipsPage() {
 					autoComplete="off"
 					spellCheck={false}
 					value={name}
-					onChange={(event) => setName(event.target.value)}
+					onChange={(event) => pick({ name: event.target.value })}
 				/>
 				<Choices
 					title="Row height"
@@ -183,10 +181,12 @@ export function FlipsPage() {
 					{flips && (
 						<FlipTable
 							rows={rows}
+							sort={sort}
+							onSort={(sort) => pick({ sort })}
 							length={flips.length}
 							isRoomy={rowHeight === "roomy"}
-							pickedId={pickedId}
-							onPick={pick}
+							pickedId={picked?.id}
+							onPick={pickRow}
 						/>
 					)}
 					{flips && allRows.length === 0 && (
@@ -205,7 +205,6 @@ export function FlipsPage() {
 						flip={picked}
 						length={flips.length}
 						budget={flips.budget}
-						at={flips.at}
 						onEscape={goBackToRow}
 					/>
 				)}
