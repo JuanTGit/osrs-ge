@@ -1,4 +1,4 @@
-// The sidebar, and the page for each address.
+// The sidebar, the page for each address, and your offer slots.
 
 import {
 	BrowserRouter,
@@ -10,6 +10,8 @@ import {
 } from "react-router";
 import { FlipsPage } from "./FlipsPage.js";
 import { Sidebar } from "./Sidebar.js";
+import { SlotStrip } from "./SlotStrip.js";
+import { SlotsProvider } from "./Slots.js";
 import { TrackingProvider } from "./Tracking.js";
 
 // Keeps old bookmarks working, e.g. /flips?budget=10000000&length=quick
@@ -36,12 +38,17 @@ export function App() {
 	return (
 		<BrowserRouter>
 			<TrackingProvider>
-				<Sidebar />
-				<Routes>
-					<Route path="/" element={<FlipsPage />} />
-					<Route path="/flips" element={<OldFlipsPage />} />
-					<Route path="*" element={<MissingPage />} />
-				</Routes>
+				<SlotsProvider>
+					<Sidebar />
+					<div className="page">
+						<Routes>
+							<Route path="/" element={<FlipsPage />} />
+							<Route path="/flips" element={<OldFlipsPage />} />
+							<Route path="*" element={<MissingPage />} />
+						</Routes>
+						<SlotStrip />
+					</div>
+				</SlotsProvider>
 			</TrackingProvider>
 		</BrowserRouter>
 	);

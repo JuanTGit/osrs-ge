@@ -6,6 +6,7 @@ import { formatFull, formatGain, getTone } from "../../client/format.js";
 import { getHours, getPerHour, type Row } from "./flips.js";
 import { ItemIcon } from "./ItemIcon.js";
 import { Mark } from "./Mark.js";
+import { findSlot, useSlots } from "./Slots.js";
 
 // ---------- Columns and sorting ----------
 
@@ -55,6 +56,12 @@ function sortRows(rows: Row[], sort: Sort | null): Row[] {
 }
 
 // ---------- Cells ----------
+
+// "Slot 2", next to a flip that's in one
+function SlotNumber({ id }: { id: number }) {
+	const slot = findSlot(useSlots().slots, "flips", id);
+	return slot > 0 && <span className="slot-number">Slot {slot}</span>;
+}
 
 const FULL_BAR = { quick: 16, overnight: 32, long: Infinity }; // hours
 
@@ -107,7 +114,7 @@ interface FlipTableProps {
 	length: FlipLength;
 	isRoomy: boolean;
 	pickedId: number | null;
-	onPick: (id: number) => void;
+	onPick: (id: number, isKeyboard: boolean) => void;
 }
 
 export function FlipTable({
@@ -155,8 +162,12 @@ export function FlipTable({
 			</thead>
 			<tbody>
 				{sortRows(rows, sort).map((flip) => (
-					// Pressing the name's button also counts as a click on its row
-					<tr key={flip.id} onClick={() => onPick(flip.id)}>
+					// Pressing the name's button also counts as a click on its row. From
+					// the keyboard, such a click has no `detail`.
+					<tr
+						key={flip.id}
+						onClick={({ detail }) => onPick(flip.id, detail === 0)}
+					>
 						<th scope="row">
 							<span className="item">
 								<span className="marks">
@@ -168,6 +179,7 @@ export function FlipTable({
 								<button type="button" aria-current={flip.id === pickedId}>
 									{flip.name}
 								</button>
+								<SlotNumber id={flip.id} />
 							</span>
 						</th>
 						<td>{formatFull(flip.buyAt)}</td>

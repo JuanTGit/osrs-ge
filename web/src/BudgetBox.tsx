@@ -11,13 +11,13 @@ function tidy(text: string): string {
 }
 
 interface BudgetBoxProps {
-	first: string; // what it starts with
+	first: number; // what it starts with
 	onChange: (budget: number) => void;
 }
 
 export function BudgetBox({ first, onChange }: BudgetBoxProps) {
-	const [text, setText] = useState(() => tidy(first));
-	const [isWrong, setIsWrong] = useState(() => parseBudget(first) === null);
+	const [text, setText] = useState(() => formatFull(first));
+	const [isWrong, setIsWrong] = useState(false);
 	const typingTimer = useRef<number>(undefined);
 
 	function use(newText: string): void {

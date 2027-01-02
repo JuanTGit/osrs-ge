@@ -7,6 +7,10 @@ const short = new Intl.NumberFormat("en-US", {
 	notation: "compact",
 	maximumFractionDigits: 2,
 });
+const brief = new Intl.NumberFormat("en-US", {
+	notation: "compact",
+	maximumSignificantDigits: 3,
+});
 const twoDecimals = new Intl.NumberFormat("en-US", {
 	minimumFractionDigits: 2,
 	maximumFractionDigits: 2,
@@ -21,6 +25,11 @@ export function formatFull(value: number | null): string {
 // 1.25M
 export function formatShort(value: number | null): string {
 	return value === null ? NONE : short.format(value);
+}
+
+// 9,850, 34.7K or 2.51M, for where there's little room
+export function formatBrief(value: number): string {
+	return value < 10_000 ? full.format(Math.round(value)) : brief.format(value);
 }
 
 // +1.25M or −1.25M
