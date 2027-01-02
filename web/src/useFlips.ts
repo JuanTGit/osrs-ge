@@ -21,7 +21,7 @@ interface Failure {
 
 // `isHeld` keeps the rows where they are: newer prices wait until it's over
 export function useFlips(
-	budget: number | null,
+	budget: number,
 	length: FlipLength,
 	isHeld: boolean,
 ) {
@@ -31,7 +31,6 @@ export function useFlips(
 	const [failure, setFailure] = useState<Failure | null>(null);
 
 	useEffect(() => {
-		if (budget === null) return;
 		const search = { query, budget, length };
 		const controller = new AbortController();
 		const { signal } = controller;

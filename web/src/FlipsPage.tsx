@@ -1,16 +1,18 @@
 // What to flip right now, e.g. /?budget=10000000&length=quick
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { type FlipLength, parseBudget } from "../../client/budget.js";
+import type { FlipLength } from "../../client/budget.js";
 import { formatFull } from "../../client/format.js";
 import { BudgetBox } from "./BudgetBox.js";
 import { type Choice, Choices } from "./Choices.js";
+import { FlipPanel } from "./FlipPanel.js";
 import { FlipTable } from "./FlipTable.js";
-import { getRows, type List, RISK_NAMES, type Risk } from "./flips.js";
+import { getRows, type List, RISK_NAMES, type Risk, type Row } from "./flips.js";
 import { LeftOut } from "./LeftOut.js";
 import { Mark } from "./Mark.js";
 import { load, save } from "./saved.js";
+import { useSlots } from "./Slots.js";
 import { useFlips } from "./useFlips.js";
 
 const LENGTHS: Choice<FlipLength>[] = [
@@ -38,10 +40,7 @@ const time = new Intl.DateTimeFormat("en-US", {
 export function FlipsPage() {
 	// What's in the address goes before what was saved
 	const [address, setAddress] = useSearchParams();
-	const [firstBudget] = useState(
-		() => address.get("budget") ?? load("flip-budget") ?? "10M",
-	);
-	const [budget, setBudget] = useState(() => parseBudget(firstBudget));
+	const { budget, setBudget } = useSlots();
 	const [length, setLength] = useState(() =>
 		readLength(address.get("length") ?? load("flip-length")),
 	);
@@ -52,14 +51,12 @@ export function FlipsPage() {
 	const [pickedList, setPickedList] = useState<List>("all");
 	const [name, setName] = useState("");
 	const [pickedId, setPickedId] = useState<number | null>(null);
-	const [isOverTable, setIsOverTable] = useState(false);
+	const [isReading, setIsReading] = useState(false); // the pointer is over them
 
-	const { flips, isOld, problem } = useFlips(budget, length, isOverTable);
+	const { flips, isOld, problem } = useFlips(budget, length, isReading);
 
 	// Keeps the address up to date, so the page can be bookmarked
 	useEffect(() => {
-		if (budget === null) return;
-		save("flip-budget", String(budget));
 		save("flip-length", length);
 		const query = `budget=${budget}&length=${length}`;
 		if (address.toString() !== query) setAddress(query, { replace: true });
@@ -72,14 +69,33 @@ export function FlipsPage() {
 	if (isLong) risks.push("learned");
 
 	const allRows = flips ? getRows(flips, "all") : [];
-	const rows = (flips ? getRows(flips, list) : []).filter((row) =>
+	const listRows = flips ? getRows(flips, list) : [];
+	const rows = listRows.filter((row) =>
 		row.name.toLowerCase().includes(name.trim().toLowerCase()),
 	);
 
-	// The first row is picked at the start, and when the picked one is gone
+	// An item can have other numbers on another list, so this list goes first. The
+	// first row is picked at the start, and when the picked one is gone.
+	const findPicked = (rows: Row[]) => rows.find(({ id }) => id === pickedId);
+	const picked = findPicked(listRows) ?? findPicked(allRows);
 	const [first] = rows;
-	const isPickedGone = !allRows.some(({ id }) => id === pickedId);
-	if (first && isPickedGone) setPickedId(first.id);
+	if (first && !picked) setPickedId(first.id);
+
+	const work = useRef<HTMLDivElement>(null);
+	const panel = useRef<HTMLElement>(null);
+
+	// From the keyboard, the panel is next, and Escape goes back to the row. On a
+	// small screen the panel is below the table, so this shows it.
+	function pick(id: number, isKeyboard: boolean): void {
+		setPickedId(id);
+		if (isKeyboard) panel.current?.focus();
+		else panel.current?.scrollIntoView({ block: "nearest" });
+	}
+
+	function goBackToRow(): void {
+		const button = '.flips [aria-current="true"]';
+		work.current?.querySelector<HTMLButtonElement>(button)?.focus();
+	}
 
 	// "Safe 15", or only "Safe" before there are any flips
 	const count = (which: List) => flips && ` ${getRows(flips, which).length}`;
@@ -102,7 +118,7 @@ export function FlipsPage() {
 			const action = flips ? "get new prices" : "find any flips";
 			return `Couldn't ${action}. ${problem}`;
 		}
-		return budget !== null && !flips ? "Finding flips…" : "";
+		return flips ? "" : "Finding flips…";
 	}
 
 	return (
@@ -122,7 +138,7 @@ export function FlipsPage() {
 			</div>
 
 			<div className="controls">
-				<BudgetBox first={firstBudget} onChange={setBudget} />
+				<BudgetBox first={budget} onChange={setBudget} />
 				<Choices
 					title="How long a flip may take"
 					choices={LENGTHS}
@@ -157,27 +173,40 @@ export function FlipsPage() {
 			</div>
 
 			<div
-				className={`rows ${isOld ? "loading" : ""}`}
-				onPointerEnter={() => setIsOverTable(true)}
-				onPointerLeave={() => setIsOverTable(false)}
+				ref={work}
+				className={`work ${isOld ? "loading" : ""}`}
+				onPointerEnter={() => setIsReading(true)}
+				onPointerLeave={() => setIsReading(false)}
 			>
-				{flips && (
-					<FlipTable
-						rows={rows}
+				<div className="rows">
+					{flips && (
+						<FlipTable
+							rows={rows}
+							length={flips.length}
+							isRoomy={rowHeight === "roomy"}
+							pickedId={pickedId}
+							onPick={pick}
+						/>
+					)}
+					{flips && allRows.length === 0 && (
+						<p>No flips fit this budget right now.</p>
+					)}
+					{allRows.length > 0 && rows.length === 0 && (
+						<p>
+							No flips match. Clear the name filter, or pick another risk or
+							length.
+						</p>
+					)}
+				</div>
+				{flips && picked && (
+					<FlipPanel
+						ref={panel}
+						flip={picked}
 						length={flips.length}
-						isRoomy={rowHeight === "roomy"}
-						pickedId={pickedId}
-						onPick={setPickedId}
+						budget={flips.budget}
+						at={flips.at}
+						onEscape={goBackToRow}
 					/>
-				)}
-				{flips && allRows.length === 0 && (
-					<p>No flips fit this budget right now.</p>
-				)}
-				{allRows.length > 0 && rows.length === 0 && (
-					<p>
-						No flips match. Clear the name filter, or pick another risk or
-						length.
-					</p>
 				)}
 			</div>
 		</main>
