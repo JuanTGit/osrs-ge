@@ -5,8 +5,9 @@
 	"main": "index.js",
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1",
-		"build": "tsc && tsc -p client",
-		"lab": "tsc -p lab && tsc -p lab/page && node lab/dist/lab/server/main.js"
+		"build": "tsc && tsc -p client && tsc -p web && vite build web",
+		"lab": "tsc -p lab && tsc -p lab/page && node lab/dist/lab/server/main.js",
+		"web": "vite web"
 	},
 	"keywords": [],
 	"author": "",
@@ -16,14 +17,23 @@
 		"@types/express": "^5.0.6",
 		"@types/node": "^25.6.0",
 		"@types/pg": "^8.20.0",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.4.0",
 		"dotenv": "^17.4.2",
 		"prisma": "^7.7.0",
-		"typescript": "^6.0.2"
+		"typescript": "^6.0.2",
+		"vite": "^8.4.6"
 	},
 	"dependencies": {
+		"@fontsource/ibm-plex-sans": "^6.0.3",
+		"@fontsource/ibm-plex-sans-condensed": "^6.0.2",
 		"@prisma/adapter-pg": "^7.7.0",
 		"@prisma/client": "^7.7.0",
 		"express": "^5.2.1",
-		"pg": "^8.20.0"
+		"pg": "^8.20.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"react-router": "^8.5.5"
 	}
 }

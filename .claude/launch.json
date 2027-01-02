@@ -9,6 +9,23 @@
 				"lab"
 			],
 			"port": 3100
+		},
+		{
+			"name": "Site server",
+			"runtimeExecutable": "node",
+			"runtimeArgs": [
+				"dist/main.js"
+			],
+			"port": 3000
+		},
+		{
+			"name": "New front end",
+			"runtimeExecutable": "npm",
+			"runtimeArgs": [
+				"run",
+				"web"
+			],
+			"port": 5173
 		}
 	]
 }
