@@ -1,6 +1,7 @@
 // The flips the server finds, and the rows the table makes of them.
 
-import type { Flip } from "../../client/budget.js";
+import type { Flip, FlipLength } from "../../client/budget.js";
+import type { Choice } from "./Choices.js";
 
 export type Risk = "safe" | "risky" | "learned";
 export type List = Risk | "all";
@@ -10,6 +11,12 @@ export const RISK_NAMES: Record<Risk, string> = {
 	risky: "Risky",
 	learned: "Learned",
 };
+
+export const LENGTHS: Choice<FlipLength>[] = [
+	{ value: "quick", label: "Quick" },
+	{ value: "overnight", label: "Overnight" },
+	{ value: "long", label: "Long term" },
+];
 
 export interface ListedFlip extends Flip {
 	id: number;

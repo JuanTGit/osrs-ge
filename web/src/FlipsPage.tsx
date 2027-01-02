@@ -8,18 +8,19 @@ import { BudgetBox } from "./BudgetBox.js";
 import { type Choice, Choices } from "./Choices.js";
 import { FlipPanel } from "./FlipPanel.js";
 import { FlipTable } from "./FlipTable.js";
-import { getRows, type List, RISK_NAMES, type Risk, type Row } from "./flips.js";
+import {
+	getRows,
+	LENGTHS,
+	type List,
+	RISK_NAMES,
+	type Risk,
+	type Row,
+} from "./flips.js";
 import { LeftOut } from "./LeftOut.js";
 import { Mark } from "./Mark.js";
 import { load, save } from "./saved.js";
 import { useSlots } from "./Slots.js";
 import { useFlips } from "./useFlips.js";
-
-const LENGTHS: Choice<FlipLength>[] = [
-	{ value: "quick", label: "Quick" },
-	{ value: "overnight", label: "Overnight" },
-	{ value: "long", label: "Long term" },
-];
 
 const readLength = (text: string | null): FlipLength =>
 	LENGTHS.find(({ value }) => value === text)?.value ?? "overnight";
