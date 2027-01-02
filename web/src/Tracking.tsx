@@ -13,22 +13,26 @@ import { SHAPES } from "../../client/symbols.js";
 import type { TrackedItem } from "../../client/tracking.js";
 
 interface Tracking {
-	isTracked: (id: number) => boolean;
+	isTracked: (id: number) => boolean | null; // null until it's known
 	toggle: (id: number, name: string) => Promise<void>;
 }
 
 const TrackingContext = createContext<Tracking | null>(null);
 
+export const useIsTracked = (id: number) =>
+	useContext(TrackingContext)?.isTracked(id) ?? null;
+
 // Goes around the whole site, so the same item has the same heart everywhere
 export function TrackingProvider({ children }: { children: ReactNode }) {
-	const [tracked, setTracked] = useState<TrackedItem[]>([]);
+	const [tracked, setTracked] = useState<TrackedItem[] | null>(null);
 	const [message, setMessage] = useState("");
 
 	const load = async () => setTracked(await api<TrackedItem[]>("/tracked"));
-	const isTracked = (id: number) => tracked.some(({ itemId }) => itemId === id);
+	const isTracked = (id: number) =>
+		tracked && tracked.some(({ itemId }) => itemId === id);
 
 	useEffect(() => {
-		load().catch(() => {}); // the hearts stay empty until you press one
+		load().catch(() => setTracked([])); // all hearts are empty until you press one
 	}, []);
 
 	async function toggle(id: number, name: string): Promise<void> {
@@ -70,7 +74,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
 // A button that's filled in while the item is tracked
 export function Heart({ id, name }: { id: number; name: string }) {
 	const tracking = useContext(TrackingContext);
-	const isPressed = tracking?.isTracked(id) ?? false;
+	const isPressed = useIsTracked(id) ?? false;
 	const isBusy = useRef(false);
 
 	// Ignores double clicks. Disabling the button would lose the keyboard's place.

@@ -1,5 +1,6 @@
 // "45 more left out" opens the list of those items, with the reason for each.
 
+import { Link } from "react-router";
 import { formatFull } from "../../client/format.js";
 import { getItemUrl } from "../../client/page.js";
 import type { Flips } from "./flips.js";
@@ -27,7 +28,7 @@ export function LeftOut({ items }: { items: Flips["leftOut"] }) {
 				<ul>
 					{items.map(({ id, name, reason }) => (
 						<li key={id}>
-							<a href={getItemUrl(name)}>{name}</a>
+							<Link to={getItemUrl(name)}>{name}</Link>
 							<span>{reason}</span>
 						</li>
 					))}

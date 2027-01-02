@@ -7,6 +7,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { Link, useNavigate } from "react-router";
 import { api, errorText, getItemUrl } from "../../client/page.js";
 import { ItemIcon } from "./ItemIcon.js";
 import { Heart } from "./Tracking.js";
@@ -33,6 +34,7 @@ async function findItems(text: string): Promise<Results> {
 }
 
 export function Search() {
+	const navigate = useNavigate();
 	const form = useRef<HTMLFormElement>(null);
 	const [text, setText] = useState("");
 	const [results, setResults] = useState<Results | null>(null);
@@ -76,7 +78,7 @@ export function Search() {
 		if (!query) return;
 		const found = await findItems(query);
 		const [first] = found.items;
-		if (first) location.assign(getItemUrl(first.name));
+		if (first) navigate(getItemUrl(first.name));
 		else setResults(found);
 	}
 
@@ -127,10 +129,10 @@ export function Search() {
 				<ul aria-label="Search results">
 					{results.items.map(({ id, name, icon }) => (
 						<li key={id}>
-							<a href={getItemUrl(name)}>
+							<Link to={getItemUrl(name)}>
 								<ItemIcon file={icon} />
 								{name}
-							</a>
+							</Link>
 							<Heart id={id} name={name} />
 						</li>
 					))}

@@ -4,7 +4,7 @@
 import { formatFull, formatHours } from "./format.js";
 import { getElement } from "./page.js";
 
-const LENGTHS = {
+export const LENGTHS = {
 	quick: "Usually bought and sold within the same day.",
 	overnight: "Buys while you sleep, and sells the next day.",
 	long: "Buys while it's cheap, and waits for its usual price. If that takes more than 2 weeks, sell it anyway.",

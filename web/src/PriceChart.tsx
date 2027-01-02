@@ -1,39 +1,48 @@
-// What buyers paid and sellers got for an item over the last 7 days, with your two
-// offers marked. Point at it, or use the arrow keys, to read both prices.
+// What buyers paid and sellers got for an item, with your two offers marked. Point
+// at it, or use the arrow keys, to read both prices.
 
 import {
 	type KeyboardEvent,
 	type PointerEvent,
-	useEffect,
+	type ReactNode,
+	useLayoutEffect,
+	useRef,
 	useState,
 } from "react";
 import {
 	createTimeScale,
 	formatPointDate,
+	type Period,
 	type PriceSeries,
 } from "../../client/chart.js";
 import { formatBrief, formatFull } from "../../client/format.js";
-import { api, errorText } from "../../client/page.js";
+import { type Chart, type ItemSeries, PERIODS } from "./useItem.js";
 
-// Where everything goes in the drawing. It's as wide as the panel, so its text
-// isn't stretched.
-const WIDTH = 332;
-const HEIGHT = 200;
-const LEFT = 50; // the scale goes before it
-const RIGHT = 256; // your offers are named after it
-const TOP = 12;
-const BOTTOM = 168;
+type Side = "high" | "low";
 
-const HOUR = 60 * 60 * 1000;
-const STEP = 4 * HOUR;
-
-const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const LINES: { side: Side; name: string; tone: string }[] = [
+	{ side: "high", name: "Buyers pay", tone: "buyers" },
+	{ side: "low", name: "Sellers get", tone: "sellers" },
+];
 
 interface Point {
 	time: number;
 	high: number | null; // what buyers paid, null when nobody did
 	low: number | null; // what sellers got
 }
+
+interface Offer {
+	buyAt: number;
+	sellAt: number;
+}
+
+// ---------- The points ----------
+
+const HOUR = 60 * 60 * 1000;
+
+// Every few minutes, or even every hour, prices jump around too much to read. So
+// these periods show the average of more time. The other ones have fewer points.
+const STEPS: Partial<Record<Period, number>> = { "24h": HOUR, "7d": 4 * HOUR };
 
 // What these cost on average, counting each trade once
 function getAverage(trades: [price: number | null, volume: number][]) {
@@ -47,52 +56,74 @@ function getAverage(trades: [price: number | null, volume: number][]) {
 	return traded > 0 ? Math.round(gold / traded) : null;
 }
 
-// Single hours jump around too much to read when an item isn't traded often, so
-// this averages every 4 hours
-function summarize({ start, points }: PriceSeries): Point[] {
+function getPoints({ start, points, period }: ItemSeries): Point[] {
+	const step = STEPS[period];
+	if (!step) return points;
+
 	const steps = Map.groupBy(
 		points,
-		({ time }) => start + Math.floor((time - start) / STEP) * STEP,
+		({ time }) => start + Math.floor((time - start) / step) * step,
 	);
-	return [...steps].map(([time, hours]) => ({
+	return [...steps].map(([time, parts]) => ({
 		time,
-		high: getAverage(hours.map(({ high, highVolume }) => [high, highVolume])),
-		low: getAverage(hours.map(({ low, lowVolume }) => [low, lowVolume])),
+		high: getAverage(parts.map(({ high, highVolume }) => [high, highVolume])),
+		low: getAverage(parts.map(({ low, lowVolume }) => [low, lowVolume])),
 	}));
 }
 
+// ---------- The chart ----------
+
 interface PriceChartProps {
 	name: string;
-	buyAt: number;
-	sellAt: number;
-	at: number; // when the prices on the page were fetched
+	chart: Chart;
+	offer: Offer | null;
+	now?: { high: number | null; low: number | null }; // or else the newest ones
+	canHide?: boolean; // whether you can leave out a line
+	children?: ReactNode; // the buttons next to the names of its lines
 }
 
-export function PriceChart({ name, buyAt, sellAt, at }: PriceChartProps) {
-	const [series, setSeries] = useState<PriceSeries | null>(null);
-	const [problem, setProblem] = useState("");
-	const [tries, setTries] = useState(1);
+export function PriceChart({
+	name,
+	chart,
+	offer,
+	now,
+	canHide = false,
+	children,
+}: PriceChartProps) {
+	const { series, isOld, problem, retry } = chart;
+	const [hidden, setHidden] = useState<Side | null>(null);
 	const [pointed, setPointed] = useState<number | null>(null);
-	const hour = Math.floor(at / HOUR); // there's a new price to draw every hour
+	const [width, setWidth] = useState(0);
+	const [height, setHeight] = useState(0);
+	const svg = useRef<SVGSVGElement>(null);
 
-	useEffect(() => {
-		const controller = new AbortController();
-		const { signal } = controller;
-		const path = `/items/${encodeURIComponent(name)}/chart?period=7d`;
-		api<PriceSeries>(path, { signal })
-			.then(setSeries)
-			.catch((error) => {
-				if (!signal.aborted) setProblem(errorText(error));
-			});
-		return () => controller.abort();
-	}, [name, hour, tries]);
+	// It's drawn at the size that it has on the page, so its text isn't stretched
+	useLayoutEffect(() => {
+		const element = svg.current;
+		if (!element) return;
+		const measure = () => {
+			const box = element.getBoundingClientRect();
+			setWidth(box.width);
+			setHeight(box.height);
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, []);
 
-	const points = series ? summarize(series) : [];
+	const lines = LINES.filter(({ side }) => side !== hidden);
+	const points = (series ? getPoints(series) : []).filter((point) =>
+		lines.some(({ side }) => point[side] !== null),
+	);
 	const point = points[pointed ?? -1];
+	const isEmpty = series !== null && points.length === 0 && !offer;
 
-	// The newest price, unless you're pointing at another time
-	const read = (side: "high" | "low") =>
-		(point ?? points.findLast((point) => point[side] !== null))?.[side] ?? null;
+	function read(side: Side): number | null {
+		if (point) return point[side];
+		if (now) return now[side];
+		return points.findLast((point) => point[side] !== null)?.[side] ?? null;
+	}
 
 	function pointAt(index: number): void {
 		setPointed(Math.max(0, Math.min(index, points.length - 1)));
@@ -100,10 +131,11 @@ export function PriceChart({ name, buyAt, sellAt, at }: PriceChartProps) {
 
 	function followPointer(event: PointerEvent<SVGSVGElement>): void {
 		if (!series) return;
-		const { left, width } = event.currentTarget.getBoundingClientRect();
-		const pointer = ((event.clientX - left) / width) * WIDTH - LEFT;
-		const x = createTimeScale(series, RIGHT - LEFT);
-		const distances = points.map(({ time }) => Math.abs(x(time) - pointer));
+		const { left } = event.currentTarget.getBoundingClientRect();
+		const x = getTimeScale(series, width, offer);
+		const distances = points.map(({ time }) =>
+			Math.abs(left + x(time) - event.clientX),
+		);
 		pointAt(distances.indexOf(Math.min(...distances)));
 	}
 
@@ -119,130 +151,259 @@ export function PriceChart({ name, buyAt, sellAt, at }: PriceChartProps) {
 		pointAt(next);
 	}
 
+	function describePoint(): string {
+		if (!series || !point) return "";
+		const date = formatPointDate(point.time, series.period);
+		const prices = lines.map(
+			({ side, name }) => `${name} ${formatFull(point[side])}`,
+		);
+		return `${date}: ${prices.join(", ")}`;
+	}
+
+	const about = `What buyers paid and sellers got for ${name}`;
+	const time = series ? ` over ${PERIODS[series.period]}` : "";
+	const verb = { high: "sold", low: "bought" };
 	return (
 		<div className="price-chart">
-			<p aria-live="polite">
-				<span className="buyers">
-					Buyers pay <b>{formatFull(read("high"))}</b>
-				</span>
-				<span className="sellers">
-					Sellers get <b>{formatFull(read("low"))}</b>
-				</span>
-				{point && (
-					<span className="unseen">{formatPointDate(point.time, "7d")}</span>
-				)}
+			<div className="chart-top">
+				{LINES.map(({ side, name, tone }) => {
+					const price = <b>{formatFull(read(side))}</b>;
+					return canHide ? (
+						<button
+							key={side}
+							type="button"
+							className={`key ${tone}`}
+							aria-pressed={side !== hidden}
+							title={side === hidden ? "Show this line" : "Hide this line"}
+							onClick={() => setHidden(side === hidden ? null : side)}
+						>
+							{name} {price}
+						</button>
+					) : (
+						<span key={side} className={`key ${tone}`}>
+							{name} {price}
+						</span>
+					);
+				})}
+				{children}
+			</div>
+			<p className="unseen" aria-live="polite">
+				{describePoint()}
 			</p>
-			<svg
-				viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-				role="img"
-				aria-label={`What buyers paid and sellers got for ${name} over the last 7 days. Use the left and right arrow keys to read it.`}
-				tabIndex={0}
-				onPointerDown={followPointer} // a finger that hasn't moved yet
-				onPointerMove={followPointer}
-				onPointerLeave={() => setPointed(null)}
-				onKeyDown={handleKey}
-				onBlur={() => setPointed(null)}
-			>
-				{series && (
-					<Drawing
-						series={series}
-						points={points}
-						buyAt={buyAt}
-						sellAt={sellAt}
-						time={point?.time}
-					/>
+			<div className={`chart-box ${series && isOld ? "loading" : ""}`}>
+				<svg
+					ref={svg}
+					role="img"
+					aria-label={`${about}${time}. Use the left and right arrow keys to read it.`}
+					tabIndex={0}
+					onPointerDown={followPointer} // a finger that hasn't moved yet
+					onPointerMove={followPointer}
+					onPointerLeave={() => setPointed(null)}
+					onKeyDown={handleKey}
+					onBlur={() => setPointed(null)}
+				>
+					{series && !isEmpty && width > 0 && (
+						<Drawing
+							series={series}
+							points={points}
+							lines={lines}
+							offer={offer}
+							time={point?.time}
+							width={width}
+							height={height}
+						/>
+					)}
+				</svg>
+				{isEmpty && (
+					<p className="chart-note">
+						Nobody {hidden ? verb[hidden] : "traded"} this item in this period.
+					</p>
 				)}
-			</svg>
-			{problem && !series && (
-				<div className="chart-problem" role="alert">
-					Couldn't load the chart. {problem}
-					<button
-						type="button"
-						className="more"
-						onClick={() => {
-							setProblem("");
-							setTries(tries + 1);
-						}}
-					>
-						Try again
-					</button>
-				</div>
-			)}
+				{problem !== null && !series && (
+					<div className="chart-note" role="alert">
+						Couldn't load the chart. {problem}
+						<button type="button" className="more" onClick={retry}>
+							Try again
+						</button>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }
 
-interface DrawingProps {
-	series: PriceSeries;
-	points: Point[];
-	buyAt: number;
-	sellAt: number;
-	time: number | undefined; // the one you're pointing at
+// ---------- The drawing ----------
+
+// The space around the lines
+const LEFT = 50; // for the scale
+const RIGHT = 76; // for the names of your offers
+const TOP = 12;
+const BOTTOM = 32; // for the dates
+
+const getRight = (width: number, offer: Offer | null) =>
+	offer ? width - RIGHT : width - 1;
+
+function getTimeScale(
+	series: PriceSeries,
+	width: number,
+	offer: Offer | null,
+): (time: number) => number {
+	const scale = createTimeScale(series, getRight(width, offer) - LEFT);
+	return (time) => LEFT + scale(time);
 }
 
-function Drawing({ series, points, buyAt, sellAt, time }: DrawingProps) {
-	const prices = points
-		.flatMap(({ high, low }) => [high, low])
-		.concat(buyAt, sellAt)
-		.filter((price) => price !== null);
-	const min = Math.min(...prices);
-	const max = Math.max(...prices);
+const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const hour = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "numeric",
+	hour: "numeric",
+});
 
-	const scale = createTimeScale(series, RIGHT - LEFT);
-	const x = (time: number) => LEFT + scale(time);
+// The dates at both ends. Each point of the longest periods is a whole day, in UTC.
+function formatEnd(time: number, period: Period): string {
+	if (period === "24h") return hour.format(time);
+	if (period === "7d" || period === "30d") return day.format(time);
+	return formatPointDate(time, period);
+}
+
+interface DrawingProps {
+	series: ItemSeries;
+	points: Point[];
+	lines: typeof LINES;
+	offer: Offer | null;
+	time: number | undefined; // the one you're pointing at
+	width: number;
+	height: number;
+}
+
+function Drawing({
+	series,
+	points,
+	lines,
+	offer,
+	time,
+	width,
+	height,
+}: DrawingProps) {
+	const right = getRight(width, offer);
+	const bottom = height - BOTTOM;
+	const dates = height - 6;
+
+	const prices = points
+		.flatMap((point) => lines.map(({ side }) => point[side]))
+		.concat(offer ? [offer.buyAt, offer.sellAt] : [])
+		.filter((price) => price !== null);
+	const lowest = Math.min(...prices);
+	const highest = Math.max(...prices);
+	// From top to bottom is at least 2% of the price. With less, one that hardly moved
+	// looks wild, and the labels are all the same.
+	const missing = highest * 0.02 - (highest - lowest);
+	const space = Math.max(0, Math.ceil(missing / 2));
+	const min = lowest - space;
+	const max = highest + space;
+
+	const x = getTimeScale(series, width, offer);
 	const y = (price: number) =>
-		TOP + ((max - price) / (max - min || 1)) * (BOTTOM - TOP);
+		TOP + ((max - price) / (max - min)) * (bottom - TOP);
 
 	// Times without a trade are skipped, joining the trades either side
-	const trace = (side: "high" | "low") =>
+	const trace = (side: Side) =>
 		points.flatMap(({ time, [side]: price }) =>
 			price === null ? [] : [`${x(time).toFixed(1)},${y(price).toFixed(1)}`],
 		);
-	const high = trace("high");
-	const low = trace("low");
 
-	// Keeps the names of your offers apart when their prices are close
-	const sellY = y(sellAt);
-	const buyY = y(buyAt);
-	const push = Math.max(0, 15 - (buyY - sellY)) / 2;
+	const across = (y: number) => ({ x1: LEFT, x2: right, y1: y, y2: y });
 
 	return (
 		<>
-			{[max, (max + min) / 2, min].map((price) => (
+			{[...new Set([max, Math.round((max + min) / 2), min])].map((price) => (
 				<g key={price}>
-					<line className="grid" x1={LEFT} x2={RIGHT} y1={y(price)} y2={y(price)} />
+					<line className="grid" {...across(y(price))} />
 					<text y={y(price) + 4}>{formatBrief(price)}</text>
 				</g>
 			))}
-			<polygon className="gap" points={[...high, ...low.toReversed()].join(" ")} />
-			<line className="offer" x1={LEFT} x2={RIGHT} y1={sellY} y2={sellY} />
-			<line className="offer" x1={LEFT} x2={RIGHT} y1={buyY} y2={buyY} />
-			<polyline className="buyers" points={high.join(" ")} />
-			<polyline className="sellers" points={low.join(" ")} />
-			<text className="offer" x={RIGHT + 8} y={sellY + 4 - push}>
-				Sell {formatBrief(sellAt)}
-			</text>
-			<text className="offer" x={RIGHT + 8} y={buyY + 4 + push}>
-				Buy {formatBrief(buyAt)}
-			</text>
+			{lines.length === 2 && (
+				<polygon
+					className="gap"
+					points={[...trace("high"), ...trace("low").toReversed()].join(" ")}
+				/>
+			)}
+			{offer && <line className="offer" {...across(y(offer.sellAt))} />}
+			{offer && <line className="offer" {...across(y(offer.buyAt))} />}
+			{lines.map(({ side, tone }) => (
+				<PriceLine key={side} tone={tone} points={trace(side)} />
+			))}
+			{offer && (
+				<OfferNames
+					{...offer}
+					x={right + 8}
+					sellY={y(offer.sellAt)}
+					buyY={y(offer.buyAt)}
+				/>
+			)}
 
 			{time === undefined ? (
 				<>
-					<text x={LEFT} y={HEIGHT - 6}>
-						{day.format(series.start)}
+					<text x={LEFT} y={dates}>
+						{formatEnd(series.start, series.period)}
 					</text>
-					<text x={RIGHT} y={HEIGHT - 6} textAnchor="end">
-						{day.format(series.end)}
+					<text x={right} y={dates} textAnchor="end">
+						{formatEnd(series.end, series.period)}
 					</text>
 				</>
 			) : (
 				<>
-					<line className="pointer" x1={x(time)} x2={x(time)} y1={8} y2={176} />
-					<text x={Math.max(58, x(time))} y={HEIGHT - 6} textAnchor="middle">
-						{formatPointDate(time, "7d")}
+					<line
+						className="pointer"
+						x1={x(time)}
+						x2={x(time)}
+						y1={TOP - 4}
+						y2={bottom + 8}
+					/>
+					<text
+						x={Math.max(66, Math.min(x(time), width - 66))}
+						y={dates}
+						textAnchor="middle"
+					>
+						{formatPointDate(time, series.period)}
 					</text>
 				</>
 			)}
 		</>
+	);
+}
+
+interface OfferNamesProps extends Offer {
+	x: number;
+	sellY: number;
+	buyY: number;
+}
+
+// Next to their lines, but never over each other when their prices are close
+function OfferNames({ sellAt, buyAt, x, sellY, buyY }: OfferNamesProps) {
+	const push = Math.max(0, 15 - (buyY - sellY)) / 2;
+	return (
+		<>
+			<text className="offer" x={x} y={sellY + 4 - push}>
+				Sell {formatBrief(sellAt)}
+			</text>
+			<text className="offer" x={x} y={buyY + 4 + push}>
+				Buy {formatBrief(buyAt)}
+			</text>
+		</>
+	);
+}
+
+// Lines with few trades also get dots, to show where they are
+function PriceLine({ tone, points }: { tone: string; points: string[] }) {
+	return (
+		<g className={tone}>
+			<polyline points={points.join(" ")} />
+			{points.length <= 20 &&
+				points.map((point) => {
+					const [x, y] = point.split(",");
+					return <circle key={point} cx={x} cy={y} r="4" />;
+				})}
+		</g>
 	);
 }

@@ -1,138 +1,172 @@
-// Everything about one item, e.g. /item?name=Abyssal%20whip. It's only an
-// outline: step 4 in docs/redesign/README.md builds it. The server already
-// sends all of it, from GET /items/:name and its /chart, /flip and /history.
+// Everything about one item, e.g. /item?name=Abyssal%20whip
 
+import { type ReactNode, useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getItemUrl } from "../../client/page.js";
-import { BudgetBox } from "./BudgetBox.js";
-import {
-	Outline,
-	OutlineChoices,
-	OutlineReceipt,
-	OutlineTop,
-} from "./Outline.js";
+import { useFinder } from "./Finder.js";
+import { Reasons } from "./FlipDetails.js";
+import { type FoundFlips, getTableRows, type Risk, type Row } from "./flips.js";
+import { MarginChart, PastPrices, VolumeChart } from "./ItemCharts.js";
+import { AboutItem, Alchemy, KeyInfo, SimilarItems } from "./ItemFacts.js";
+import { ItemOffer } from "./ItemOffer.js";
+import { SavedPrices } from "./SavedPrices.js";
 import { useSlots } from "./Slots.js";
+import { Heart } from "./Tracking.js";
+import { useFlips } from "./useFlips.js";
+import { type ItemDetails, useAdvice, useItem } from "./useItem.js";
 
 export function ItemPage() {
 	const [address] = useSearchParams();
-	const name = address.get("name") || "Item page";
-	const { budget, setBudget } = useSlots();
+	const name = address.get("name");
+	if (name) return <Item name={name} />;
 
 	return (
 		<main className="sheet">
-			<title>{`${name} – OSRS item tracker`}</title>
-
-			<div className="item-nav">
-				<Link className="button" to="/">
-					Back to all flips
-				</Link>
-				<div>
-					<span>Flip – of –</span>
-					<button type="button" className="button" aria-disabled="true">
-						Previous
-					</button>
-					<button type="button" className="button" aria-disabled="true">
-						Next flip
-					</button>
-				</div>
+			<title>Items – OSRS item tracker</title>
+			<div className="top">
+				<h1>No item picked</h1>
+				<p>Search for an item to see its prices.</p>
 			</div>
+		</main>
+	);
+}
 
+function Item({ name }: { name: string }) {
+	const { budget } = useSlots();
+	const { flips } = useFlips(budget, useFinder().length);
+	const { data: item, isOld, problem } = useItem(name);
+
+	function describeStatus(): string {
+		if (problem !== null) {
+			return `Couldn't ${item ? "get new prices" : "open this item"}. ${problem}`;
+		}
+		return item ? "" : "Loading…";
+	}
+
+	return (
+		<main className="sheet">
+			<title>{`${item?.name ?? name} – OSRS item tracker`}</title>
+			<ItemNav
+				name={item && !isOld ? item.name : name}
+				flips={flips}
+				status={describeStatus()}
+			/>
+			{item ? (
+				<div className={isOld ? "loading" : ""}>
+					<Details item={item} flips={flips} />
+				</div>
+			) : (
+				<div className="item-name">
+					<h1>{name}</h1>
+				</div>
+			)}
+		</main>
+	);
+}
+
+// ---------- Going through the flips ----------
+
+interface FlipLinkProps {
+	flip: Row | undefined; // nothing when there aren't any
+	children: ReactNode;
+}
+
+function FlipLink({ flip, children }: FlipLinkProps) {
+	return flip ? (
+		<Link className="button" to={getItemUrl(flip.name)}>
+			{children}
+		</Link>
+	) : (
+		<span className="button" aria-disabled="true">
+			{children}
+		</span>
+	);
+}
+
+interface ItemNavProps {
+	name: string; // of the item on this page
+	flips: FoundFlips | null;
+	status: string;
+}
+
+// They're in the order of the table, with its filters. After the last one comes the
+// first one again.
+function ItemNav({ name, flips, status }: ItemNavProps) {
+	const finder = useFinder();
+	const rows = flips ? getTableRows(flips, finder) : [];
+	const index = rows.findIndex((row) => row.name === name);
+	const id = rows[index]?.id;
+
+	// It's also the one that's picked when you go back to the table
+	useEffect(() => {
+		if (id !== undefined) finder.pick({ pickedId: id });
+	}, [id]);
+
+	return (
+		<div className="item-nav">
+			<Link className="button" to="/">
+				Back to all flips
+			</Link>
+			<p role="status">{status}</p>
+			<div>
+				{id !== undefined && (
+					<span>
+						Flip {index + 1} of {rows.length}
+					</span>
+				)}
+				<FlipLink flip={rows.at(Math.max(index, 0) - 1)}>Previous</FlipLink>
+				<FlipLink flip={rows[(index + 1) % rows.length]}>Next flip</FlipLink>
+			</div>
+		</div>
+	);
+}
+
+// ---------- The item ----------
+
+interface DetailsProps {
+	item: ItemDetails;
+	flips: FoundFlips | null;
+}
+
+function Details({ item, flips }: DetailsProps) {
+	const { id, name } = item;
+	const { budget } = useSlots();
+	const { length } = useFinder();
+	const found = useAdvice(name, budget, length);
+	const { advice } = found;
+
+	// The offer is for the first list it's on. It can be on the learned one too.
+	const risks = new Set<Risk>(advice?.risk ? [advice.risk] : []);
+	const isLearned = flips?.learned.some((flip) => flip.id === id);
+	if (advice?.risk && flips?.length === advice.length && isLearned) {
+		risks.add("learned");
+	}
+
+	return (
+		<>
 			<div className="item-main">
 				<div>
-					<OutlineTop title={name} step={4} today={getItemUrl(name)}>
-						One item in full.
-					</OutlineTop>
-					<Outline title="Heart and risk">
-						A heart next to the name to track it, then which list of flips it's
-						on and why.
-					</Outline>
-					<OutlineChoices
-						title="Chart period"
-						names={["24 hours", "7 days", "30 days", "6 months", "1 year"]}
-						first="7 days"
-					/>
-					<Outline title="Chart" height={440}>
-						What buyers paid and sellers got, with dashed lines at your two
-						offers.
-					</Outline>
+					<div className="item-name">
+						<h1>{name}</h1>
+						<Heart id={id} name={name} />
+					</div>
+					<Reasons risks={[...risks]} length={advice?.length ?? length} />
+					<PastPrices item={item} offer={advice?.flip ?? null} />
 				</div>
-
-				<div>
-					<BudgetBox first={budget} onChange={setBudget} />
-					<OutlineChoices
-						title="How long a flip may take"
-						names={["Quick", "Overnight", "Long term"]}
-						first="Overnight"
-					/>
-					<h2>What to offer</h2>
-					<OutlineReceipt
-						lines={["Sell at", "Buy at", "2% tax"]}
-						each="You keep, each"
-						total="On all of them"
-					/>
-					<Outline title="Plan">
-						How long it takes, how often flips like it made money in tests, the
-						gold you need, and how many were traded. Or why it isn't a good
-						flip.
-					</Outline>
-					<button type="button" className="add" aria-disabled="true">
-						Add to slot
-					</button>
-				</div>
+				<ItemOffer item={item} found={found} />
 			</div>
 
 			<div className="item-more">
-				<section>
-					<h2>Key info</h2>
-					<OutlineReceipt
-						lines={[
-							"Buy price",
-							"Sell price",
-							"Traded in 24 hours",
-							"Buy limit (4 hours)",
-							"Tax",
-							"Margin",
-							"ROI",
-							"Potential profit (full limit)",
-						]}
-					/>
-				</section>
-				<section>
-					<h2>High Alchemy</h2>
-					<OutlineReceipt
-						lines={[
-							"You get",
-							"Nature rune price",
-							"Profit per cast",
-							"Profit per hour",
-						]}
-					/>
-				</section>
-				<Outline title="Margin" height={240}>
-					A chart of what you'd keep per item after tax, for the same five
-					periods.
-				</Outline>
-				<Outline title="Volume by price" height={240}>
-					A chart of how many were traded at each price, for the same five
-					periods.
-				</Outline>
-				<Outline title="Similar prices">
-					The 6 items closest in price, with their price and its change.
-				</Outline>
-				<Outline title="Your saved prices">
-					A table of the prices saved when you opened this page, if you track
-					it.
-				</Outline>
-				<Outline title="Prices as a table">
-					The date, buy price, sell price, margin and volume of each point on
-					the chart.
-				</Outline>
-				<Outline title="No place in the design yet">
-					Today's page also shows a large picture of the item, what it is, if
-					it's for members, how much its price changed, and when it was last
-					traded. Its chart can show only the buy price.
-				</Outline>
+				<KeyInfo item={item} />
+				<div>
+					<Alchemy item={item} />
+					<AboutItem item={item} />
+				</div>
+				<MarginChart item={item} />
+				<VolumeChart item={item} />
+				<SimilarItems items={item.similar} />
+				<SavedPrices key={id} id={id} name={name} />
 			</div>
-		</main>
+		</>
 	);
 }
