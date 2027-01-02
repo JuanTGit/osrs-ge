@@ -2,6 +2,7 @@
 
 import type { Flip, FlipLength } from "../../client/budget.js";
 import type { Choice } from "./Choices.js";
+import { filterByName, type Sort, sortRows } from "./sorting.js";
 
 export type Risk = "safe" | "risky" | "learned";
 export type List = Risk | "all";
@@ -70,39 +71,10 @@ export function getRows({ safe, risky, learned }: Flips, list: List): Row[] {
 
 // ---------- What the table shows ----------
 
-export interface Column {
-	title: string;
-	width: string;
-	value?: (flip: Row) => number | string; // what it's sorted by
-	isLowestBest?: boolean; // instead of the highest
-}
-
-export interface Sort {
-	column: Column;
-	isReversed: boolean; // the best ones last
-}
-
-export const isAscending = ({ column, isReversed }: Sort) =>
-	(column.isLowestBest ?? false) !== isReversed;
-
-// Rows with the same value stay in the usual order
-function sortRows(rows: Row[], sort: Sort | null): Row[] {
-	const value = sort?.column.value;
-	if (!sort || !value) return rows;
-
-	const direction = isAscending(sort) ? 1 : -1;
-	return rows.toSorted((a, b) => {
-		const [first, second] = [value(a), value(b)];
-		return typeof first === "string"
-			? first.localeCompare(String(second)) * direction
-			: (first - Number(second)) * direction;
-	});
-}
-
 export interface View {
 	list: List;
 	name: string; // only items with this in their name
-	sort: Sort | null; // null is the usual order
+	sort: Sort<Row> | null; // null is the usual order
 }
 
 // Only long-term flips have a learned list
@@ -111,12 +83,8 @@ export const getList = (picked: List, length: FlipLength): List =>
 
 // The rows of the table, from top to bottom
 export function getTableRows(flips: FoundFlips, view: View): Row[] {
-	const text = view.name.trim().toLowerCase();
 	const rows = getRows(flips, getList(view.list, flips.length));
-	return sortRows(
-		rows.filter(({ name }) => name.toLowerCase().includes(text)),
-		view.sort,
-	);
+	return sortRows(filterByName(rows, view.name), view.sort);
 }
 
 // ---------- Numbers ----------

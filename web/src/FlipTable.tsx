@@ -2,19 +2,14 @@
 
 import type { FlipLength } from "../../client/budget.js";
 import { formatFull, formatGain, getTone } from "../../client/format.js";
-import {
-	type Column,
-	getHours,
-	getPerHour,
-	isAscending,
-	type Row,
-	type Sort,
-} from "./flips.js";
+import { getHours, getPerHour, type Row } from "./flips.js";
 import { ItemIcon } from "./ItemIcon.js";
 import { Mark } from "./Mark.js";
 import { findSlot, useSlots } from "./Slots.js";
+import type { Column, Sort } from "./sorting.js";
+import { TableHead } from "./TableHead.js";
 
-const COLUMNS: Column[] = [
+const COLUMNS: Column<Row>[] = [
 	{ title: "Item", width: "26%", value: (flip) => flip.name, isLowestBest: true },
 	{ title: "Buy at", width: "9%", value: (flip) => flip.buyAt },
 	{ title: "Sell at", width: "9%", value: (flip) => flip.sellAt },
@@ -86,8 +81,8 @@ function Last24Hours({ prices }: { prices: (number | null)[] }) {
 
 interface FlipTableProps {
 	rows: Row[];
-	sort: Sort | null; // how they're sorted
-	onSort: (sort: Sort | null) => void;
+	sort: Sort<Row> | null; // how they're sorted
+	onSort: (sort: Sort<Row> | null) => void;
 	length: FlipLength;
 	isRoomy: boolean;
 	pickedId: number | undefined;
@@ -103,40 +98,9 @@ export function FlipTable({
 	pickedId,
 	onPick,
 }: FlipTableProps) {
-	// Best first, then the other way around, then back to the usual order
-	function sortBy(column: Column): void {
-		if (sort?.column !== column) onSort({ column, isReversed: false });
-		else onSort(sort.isReversed ? null : { column, isReversed: true });
-	}
-
-	function describeSort(column: Column) {
-		if (!column.value) return undefined; // it can't be sorted
-		if (sort?.column !== column) return "none";
-		return isAscending(sort) ? "ascending" : "descending";
-	}
-
 	return (
 		<table className={`flips ${length} ${isRoomy ? "roomy" : ""}`}>
-			<thead>
-				<tr>
-					{COLUMNS.map((column) => (
-						<th
-							key={column.title}
-							scope="col"
-							style={{ width: column.width }}
-							aria-sort={describeSort(column)}
-						>
-							{column.value ? (
-								<button type="button" onClick={() => sortBy(column)}>
-									{column.title}
-								</button>
-							) : (
-								column.title
-							)}
-						</th>
-					))}
-				</tr>
-			</thead>
+			<TableHead columns={COLUMNS} sort={sort} onSort={onSort} />
 			<tbody>
 				{rows.map((flip) => (
 					// Pressing the name's button also counts as a click on its row. From

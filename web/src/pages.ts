@@ -22,8 +22,8 @@ interface PageInfo {
 
 export const PAGES: PageInfo[] = [
 	{ path: "/", name: "Flips", Page: FlipsPage },
-	{ path: "/list", name: "Market lists", Page: ListPage, isOutline: true },
-	{ path: "/watchlist", name: "Watchlist", Page: WatchlistPage, isOutline: true },
+	{ path: "/list", name: "Market lists", Page: ListPage },
+	{ path: "/watchlist", name: "Watchlist", Page: WatchlistPage },
 	{ path: "/coffer", name: "Death's Coffer", Page: CofferPage, isOutline: true },
 	{ path: "/sets", name: "Item sets", Page: SetsPage, isOutline: true },
 	{ path: "/decanting", name: "Decanting", Page: DecantingPage, isOutline: true },

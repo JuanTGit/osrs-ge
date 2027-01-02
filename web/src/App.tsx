@@ -47,19 +47,19 @@ function CurrentPage() {
 	// The browser's Back button goes to where you were. On a phone, where all of the
 	// page scrolls, the browser does that by itself.
 	useLayoutEffect(() => {
-		const main = page.current?.querySelector("main");
-		if (type === "POP") main?.scrollTo(0, places.current.get(key) ?? 0);
+		const scrolls = page.current?.querySelector(".rows, main.sheet");
+		if (type === "POP") scrolls?.scrollTo(0, places.current.get(key) ?? 0);
 		if (type !== "PUSH") return;
 
 		// A link opens its page at the top. If the link is gone by then, Tab goes on
 		// from the start of the page, in place of the start of the menu.
 		window.scrollTo(0, 0);
-		main?.scrollTo(0, 0);
+		scrolls?.scrollTo(0, 0);
 		if (document.activeElement === document.body) page.current?.focus();
 	}, [key, type]);
 
 	function rememberPlace({ target }: UIEvent): void {
-		if (target instanceof HTMLElement && target.matches("main")) {
+		if (target instanceof HTMLElement && target.matches(".rows, main.sheet")) {
 			places.current.set(key, target.scrollTop);
 		}
 	}

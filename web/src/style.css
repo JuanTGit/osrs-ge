@@ -609,7 +609,7 @@ main {
 	gap: 9px;
 }
 
-.flips .item button {
+.flips .item :is(button, a) {
 	font-weight: 500;
 }
 
@@ -635,6 +635,22 @@ main {
 
 .flips .profit {
 	font-weight: 600;
+}
+
+/* Next to the filter, where it fits */
+.about-list {
+	flex: 1 1 320px;
+	color: var(--soft);
+}
+
+/* It only has a few columns */
+.watchlist .flips {
+	min-width: 0;
+}
+
+.flips.items .heart {
+	height: 26px;
+	margin-left: auto;
 }
 
 .flips .time {
@@ -1677,7 +1693,7 @@ button.key:hover {
 		min-width: 0;
 	}
 
-	.flips .item button {
+	.flips .item :is(button, a) {
 		max-width: 34vw;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -1729,6 +1745,15 @@ button.key:hover {
 
 /* There's only room for the periods below the name of their chart */
 @media (width < 600px) {
+	/* The hearts explain themselves, and their title doesn't fit */
+	.watchlist .flips thead th:last-child {
+		font-size: 0;
+	}
+
+	.watchlist .flips :is(th, td):not(:first-child) {
+		padding: 0 6px 0 0;
+	}
+
 	.sheet .chart-top .choices {
 		flex: 1 1 100%;
 	}

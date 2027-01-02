@@ -20,14 +20,9 @@ import {
 } from "./flips.js";
 import { LeftOut } from "./LeftOut.js";
 import { Mark } from "./Mark.js";
-import { load, save } from "./saved.js";
 import { useSlots } from "./Slots.js";
+import { TableControls, useRowHeight } from "./TableControls.js";
 import { useFlips } from "./useFlips.js";
-
-const ROW_HEIGHTS: Choice<"tight" | "roomy">[] = [
-	{ value: "tight", label: "Tight" },
-	{ value: "roomy", label: "Roomy" },
-];
 
 // Jan 1, 4:00 PM
 const time = new Intl.DateTimeFormat("en-US", {
@@ -42,9 +37,7 @@ export function FlipsPage() {
 	const { budget, setBudget } = useSlots();
 	const finder = useFinder();
 	const { length, name, sort, pickedId, pick } = finder;
-	const [rowHeight, setRowHeight] = useState(() =>
-		load("flip-rows") === "roomy" ? "roomy" : "tight",
-	);
+	const height = useRowHeight();
 	const [isReading, setIsReading] = useState(false); // the pointer is over them
 
 	const { flips, isOld, problem } = useFlips(budget, length, isReading);
@@ -150,24 +143,10 @@ export function FlipsPage() {
 					picked={list}
 					onPick={(list) => pick({ list })}
 				/>
-				<input
-					className="filter"
-					type="search"
-					placeholder="Filter by name"
-					aria-label="Filter by name"
-					autoComplete="off"
-					spellCheck={false}
-					value={name}
-					onChange={(event) => pick({ name: event.target.value })}
-				/>
-				<Choices
-					title="Row height"
-					choices={ROW_HEIGHTS}
-					picked={rowHeight}
-					onPick={(height) => {
-						setRowHeight(height);
-						save("flip-rows", height);
-					}}
+				<TableControls
+					name={name}
+					onName={(name) => pick({ name })}
+					{...height}
 				/>
 			</div>
 
@@ -184,7 +163,7 @@ export function FlipsPage() {
 							sort={sort}
 							onSort={(sort) => pick({ sort })}
 							length={flips.length}
-							isRoomy={rowHeight === "roomy"}
+							isRoomy={height.rowHeight === "roomy"}
 							pickedId={picked?.id}
 							onPick={pickRow}
 						/>

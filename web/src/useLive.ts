@@ -39,6 +39,21 @@ function ask<T>(path: string, about: Partial<T>, age: number): Question<T> {
 }
 
 /**
+ * Keeps rows where they are: while `isHeld`, newer data waits until it's over.
+ * `isSame` says whether it's only newer, and not something else that you picked.
+ */
+export function useHeld<T>(
+	data: T | null,
+	isHeld: boolean,
+	isSame: (a: T, b: T) => boolean,
+): T | null {
+	const [shown, setShown] = useState(data);
+	const canWait = data !== null && shown !== null && isSame(data, shown);
+	if (data !== shown && !(isHeld && canWait)) setShown(data);
+	return shown;
+}
+
+/**
  * Gets what's at `path`, and again once that's older than `age`. `about` says what
  * it's for. It's added to the answer, because the last one stays on the page while
  * another one loads.

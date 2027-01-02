@@ -13,26 +13,53 @@ import { SHAPES } from "../../client/symbols.js";
 import type { TrackedItem } from "../../client/tracking.js";
 
 interface Tracking {
+	tracked: TrackedItem[] | null; // null until it's known
+	problem: string | null; // why the last time didn't work
+	load: () => Promise<void>;
 	isTracked: (id: number) => boolean | null; // null until it's known
 	toggle: (id: number, name: string) => Promise<void>;
 }
 
 const TrackingContext = createContext<Tracking | null>(null);
 
-export const useIsTracked = (id: number) =>
-	useContext(TrackingContext)?.isTracked(id) ?? null;
+export function useTracking(): Tracking {
+	const value = useContext(TrackingContext);
+	if (!value) throw new Error("TrackingProvider is missing around this page");
+	return value;
+}
+
+export const useIsTracked = (id: number) => useTracking().isTracked(id);
 
 // Goes around the whole site, so the same item has the same heart everywhere
 export function TrackingProvider({ children }: { children: ReactNode }) {
 	const [tracked, setTracked] = useState<TrackedItem[] | null>(null);
 	const [message, setMessage] = useState("");
 
-	const load = async () => setTracked(await api<TrackedItem[]>("/tracked"));
+	const [problem, setProblem] = useState<string | null>(null);
+	const lastLoad = useRef(0);
+
+	async function load(): Promise<void> {
+		const number = ++lastLoad.current;
+		try {
+			const tracked = await api<TrackedItem[]>("/tracked");
+			if (number !== lastLoad.current) return; // a newer one is on its way
+			setTracked(tracked);
+			setProblem(null);
+		} catch (error) {
+			if (number === lastLoad.current) setProblem(errorText(error));
+		}
+	}
+
+	// Without an answer, all hearts are empty
 	const isTracked = (id: number) =>
-		tracked && tracked.some(({ itemId }) => itemId === id);
+		tracked
+			? tracked.some(({ itemId }) => itemId === id)
+			: problem === null
+				? null
+				: false;
 
 	useEffect(() => {
-		load().catch(() => setTracked([])); // all hearts are empty until you press one
+		load();
 	}, []);
 
 	async function toggle(id: number, name: string): Promise<void> {
@@ -62,7 +89,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
 	}, [message]);
 
 	return (
-		<TrackingContext value={{ isTracked, toggle }}>
+		<TrackingContext value={{ tracked, problem, load, isTracked, toggle }}>
 			{children}
 			<p className="message" role="status">
 				{message}
@@ -73,7 +100,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
 
 // A button that's filled in while the item is tracked
 export function Heart({ id, name }: { id: number; name: string }) {
-	const tracking = useContext(TrackingContext);
+	const { toggle } = useTracking();
 	const isPressed = useIsTracked(id) ?? false;
 	const isBusy = useRef(false);
 
@@ -81,7 +108,7 @@ export function Heart({ id, name }: { id: number; name: string }) {
 	async function press(): Promise<void> {
 		if (isBusy.current) return;
 		isBusy.current = true;
-		await tracking?.toggle(id, name);
+		await toggle(id, name);
 		isBusy.current = false;
 	}
 
