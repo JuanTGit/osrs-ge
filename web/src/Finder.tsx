@@ -15,6 +15,7 @@ import { load, save } from "./saved.js";
 interface Picks extends View {
 	length: FlipLength;
 	pickedId: number | null; // the item in the panel
+	tourStep: number; // from 1 to 4, or 0 when you're not taking the tour
 }
 
 interface Finder extends Picks {
@@ -43,6 +44,7 @@ export function FinderProvider({ children }: { children: ReactNode }) {
 		name: "",
 		sort: null,
 		pickedId: null,
+		tourStep: 0,
 	}));
 	const { length } = picks;
 	useEffect(() => save("flip-length", length), [length]);

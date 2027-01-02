@@ -22,6 +22,7 @@ import { LeftOut } from "./LeftOut.js";
 import { Mark } from "./Mark.js";
 import { useSlots } from "./Slots.js";
 import { TableControls, useRowHeight } from "./TableControls.js";
+import { TourCard } from "./Tour.js";
 import { useFlips } from "./useFlips.js";
 
 // Jan 1, 4:00 PM
@@ -58,9 +59,12 @@ export function FlipsPage() {
 	const rows = flips ? getTableRows(flips, finder) : [];
 
 	// An item can have other numbers on another list, so this list goes first. The
-	// first row is picked at the start, and when the picked one is gone.
+	// first row is picked at the start, and when the picked one is gone. The tour
+	// starts with a safe one.
 	const findPicked = (rows: Row[]) => rows.find(({ id }) => id === pickedId);
-	const picked = findPicked(listRows) ?? findPicked(allRows) ?? rows[0];
+	const safest = finder.tourStep > 0 && rows.find(({ risk }) => risk === "safe");
+	const first = safest || rows[0];
+	const picked = findPicked(listRows) ?? findPicked(allRows) ?? first;
 
 	// It stays picked when new prices change the order
 	const shownId = picked?.id ?? null;
@@ -188,6 +192,7 @@ export function FlipsPage() {
 					/>
 				)}
 			</div>
+			{(flips || problem !== null) && <TourCard flip={picked} />}
 		</main>
 	);
 }

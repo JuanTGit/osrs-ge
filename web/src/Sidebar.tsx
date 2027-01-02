@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { PAGES } from "./pages.js";
 import { Search } from "./Search.js";
-import { Tour } from "./Tour.js";
+import { TourButton } from "./Tour.js";
 
 export function Sidebar() {
 	const menu = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function Sidebar() {
 						</NavLink>
 					))}
 				</nav>
-				<Tour />
+				<TourButton />
 			</div>
 		</header>
 	);

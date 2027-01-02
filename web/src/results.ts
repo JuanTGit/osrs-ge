@@ -1,32 +1,60 @@
-// How many flips made money in the lab's tests (npm run lab). client/flips.ts has the
-// same numbers, and says which weeks and budgets they're from.
+// How flips did in the lab's tests. `npm run lab:save` writes the file they're in.
 
+import type { SavedTest } from "../../lab/shared/types.js";
 import type { FlipLength } from "../../client/budget.js";
-import type { Risk } from "./flips.js";
+import { RISK_NAMES, type Risk } from "./flips.js";
+import saved from "./test-results.json";
 
-type Winners = Partial<Record<Risk, string>>; // only long-term flips can be learned
+const TESTS = saved as SavedTest[];
 
-const WINNERS: Record<FlipLength, Winners> = {
-	quick: { safe: "9 in 10", risky: "7 in 8" },
-	overnight: { safe: "9 in 10", risky: "5 in 6" },
-	long: { safe: "9 in 10", risky: "4 in 5", learned: "7 in 8" },
-};
-
-// A big budget buys more of each long-term item, and that worked out less often
+// A big budget buys more of each long-term item, and that worked out less often.
+// So those have a test of their own.
 const BIG_BUDGET = 100_000_000;
-const LONG_AND_BIG: Winners = {
-	safe: "5 in 6",
-	risky: "3 in 4",
-	learned: "4 in 5",
-};
+export const isBig = (budget: number) => budget >= BIG_BUDGET;
+
+// One for each list, in the usual order
+export function getTests(length: FlipLength, budget: number): SavedTest[] {
+	return TESTS.filter(
+		(test) =>
+			test.length === length &&
+			(length !== "long" || isBig(test.budget) === isBig(budget)),
+	);
+}
+
+// "safe long-term", or "risky quick"
+export const describeList = (risk: Risk, length: FlipLength) =>
+	`${RISK_NAMES[risk].toLowerCase()} ${length === "long" ? "long-term" : length}`;
+
+// ---------- In a few words ----------
+
+// Ones that are easy to picture, in place of e.g. 61 in 73
+const SHARES: [won: number, of: number][] = [
+	[1, 4],
+	[1, 3],
+	[1, 2],
+	[2, 3],
+	[3, 4],
+	[4, 5],
+	[5, 6],
+	[7, 8],
+	[9, 10],
+];
+
+function describeShare(share: number): string {
+	const distance = ([won, of]: [number, number]) => Math.abs(won / of - share);
+	const [won, of] = SHARES.reduce((best, next) =>
+		distance(next) < distance(best) ? next : best,
+	);
+	return `${won} in ${of}`;
+}
 
 export function describeResults(
 	risk: Risk,
 	length: FlipLength,
 	budget: number,
 ): string {
-	const isLong = length === "long";
-	const isBig = isLong && budget >= BIG_BUDGET;
-	const winners = (isBig ? LONG_AND_BIG : WINNERS[length])[risk];
-	return `In tests, ${winners} ${risk} ${isLong ? "long-term" : length} flips made money.`;
+	const test = getTests(length, budget).find(({ list }) => list === risk);
+	if (!test) return "";
+	const won = describeShare(test.flipsWon / test.flips);
+	return `In tests, ${won} ${describeList(risk, length)} flips made money.`;
 }

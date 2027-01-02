@@ -10,7 +10,7 @@ import {
 	useLocation,
 	useNavigationType,
 } from "react-router";
-import { FinderProvider } from "./Finder.js";
+import { FinderProvider, useFinder } from "./Finder.js";
 import { ItemPage } from "./ItemPage.js";
 import { PAGES } from "./pages.js";
 import { Sidebar } from "./Sidebar.js";
@@ -42,6 +42,7 @@ function CurrentPage() {
 	const page = useRef<HTMLDivElement>(null);
 	const { key } = useLocation(); // another one for every visit
 	const type = useNavigationType();
+	const { tourStep } = useFinder();
 	const places = useRef(new Map<string, number>()); // how far each was scrolled
 
 	// The browser's Back button goes to where you were. On a phone, where all of the
@@ -69,6 +70,7 @@ function CurrentPage() {
 			ref={page}
 			className="page"
 			tabIndex={-1}
+			data-tour={tourStep || undefined}
 			onScrollCapture={rememberPlace}
 		>
 			<Routes>

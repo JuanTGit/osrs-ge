@@ -29,5 +29,5 @@ export const PAGES: PageInfo[] = [
 	{ path: "/decanting", name: "Decanting", Page: DecantingPage, isOutline: true },
 	{ path: "/alching", name: "Alching", Page: AlchingPage, isOutline: true },
 	{ path: "/kits", name: "Kit costs", Page: KitsPage, isOutline: true },
-	{ path: "/results", name: "Test results", Page: ResultsPage, isOutline: true },
+	{ path: "/results", name: "Test results", Page: ResultsPage },
 ];

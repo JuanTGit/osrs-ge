@@ -77,6 +77,20 @@ export interface TestResult extends Test {
 	flips: TestFlip[];
 }
 
+// A test that the website shows: see lab/server/save.ts
+export interface SavedTest extends Omit<Settings, "list" | "rules"> {
+	id: string;
+	list: Exclude<List, "both">;
+	flips: number;
+	flipsWon: number;
+	weeksWon: number;
+	worstWeek: number;
+	profit: number;
+	shown: number; // what the flip finder said that profit would be
+	mostInUse: number;
+	weeks: number[]; // the profit of each. The last one can be shorter.
+}
+
 // The server answers a new test with one of these on each line
 export type Progress =
 	| { done: number } // from 0 to 1

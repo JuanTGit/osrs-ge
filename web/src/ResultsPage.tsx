@@ -1,82 +1,188 @@
-// How past flips did in the lab's tests. It's only an outline: step 6 in
-// docs/redesign/README.md builds it, from web/src/test-results.json. The lab
-// can't write that file yet.
+// How past flips did in the lab's tests, and how the flip finder works.
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import type { SavedTest } from "../../lab/shared/types.js";
 import type { FlipLength } from "../../client/budget.js";
+import { formatFull, formatGain } from "../../client/format.js";
 import { Choices } from "./Choices.js";
+import { useFinder } from "./Finder.js";
 import { LENGTHS, RISK_NAMES, type Risk } from "./flips.js";
+import { HowItWorks } from "./HowItWorks.js";
 import { Mark } from "./Mark.js";
-import { Outline, OutlineTop } from "./Outline.js";
+import { describeList, getTests, isBig } from "./results.js";
+import { useSlots } from "./Slots.js";
+import { WeekChart } from "./WeekChart.js";
 
-const FIGURES = [
-	"weeks ended with a profit",
-	"flips made money",
-	"of the profit shown was earned, since some offers fill late or not at all",
+type Budget = "small" | "big";
+
+const BUDGETS: { value: Budget; label: string }[] = [
+	{ value: "small", label: "Under 100M" },
+	{ value: "big", label: "100M or more" },
 ];
 
-const FACTS = [
-	"Flips made",
-	"Flips that made money",
-	"Profit shown",
-	"Profit earned",
-	"Worst week",
-	"Most gold in use at once",
+// ---------- Dates ----------
+
+const toDate = (day: string) => new Date(`${day}T00:00Z`);
+
+const long = new Intl.DateTimeFormat("en-US", {
+	dateStyle: "long",
+	timeZone: "UTC",
+});
+const short = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "numeric",
+	timeZone: "UTC",
+});
+
+// "February 13 – December 31, 2026"
+const formatDates = ({ from, to }: SavedTest) =>
+	long.formatRange(toDate(from), toDate(to));
+
+// ---------- Numbers ----------
+
+const percent = (part: number, whole: number) =>
+	`${Math.round((part / whole) * 100)}%`;
+
+// Gold is only in the way when a test used all of it. Offers are for whole items,
+// so a little can be left.
+const isUsedUp = ({ mostInUse, budget }: SavedTest) => mostInUse > budget * 0.99;
+
+const FACTS: { name: string; show: (test: SavedTest) => ReactNode }[] = [
+	{
+		name: "Dates",
+		show: ({ from, to }) => `${short.format(toDate(from))} – ${short.format(toDate(to))}`,
+	},
+	{ name: "Budget", show: ({ budget }) => formatFull(budget) },
+	{ name: "Flips made", show: ({ flips }) => formatFull(flips) },
+	{ name: "Flips that made money", show: ({ flipsWon }) => formatFull(flipsWon) },
+	{ name: "Profit shown", show: ({ shown }) => formatFull(shown) },
+	{ name: "Profit earned", show: ({ profit }) => formatFull(profit) },
+	{ name: "Worst week", show: ({ worstWeek }) => formatGain(worstWeek, formatFull) },
+	{ name: "Most gold in use at once", show: ({ mostInUse }) => formatFull(mostInUse) },
 ];
+
+function describeEarned({ list, profit, shown }: SavedTest): string {
+	if (list !== "learned") {
+		return "of the profit shown was earned, since some offers fill late or not at all";
+	}
+	const order = profit > shown ? "more" : "less";
+	return `of the profit shown was earned. That's what flips like these made before, and these made ${order}.`;
+}
+
+function Assumptions({ test }: { test: SavedTest }) {
+	const { checkHours, hoursAwake, share, budget } = test;
+	const often = checkHours === 1 ? "hour" : `${checkHours} hours`;
+	return (
+		<section>
+			<h2>What the test assumes</h2>
+			<ul>
+				<li>
+					You check your offers every {often}, {hoursAwake} hours a day.
+				</li>
+				<li>One in {Math.round(1 / share)} trades at your price is yours.</li>
+				<li>
+					{isUsedUp(test)
+						? `The budget was ${formatFull(budget)} gp, and at times all of it was in use.`
+						: `Gold never runs out. The budget was ${formatFull(budget)} gp.`}
+				</li>
+			</ul>
+		</section>
+	);
+}
+
+// ---------- The page ----------
 
 export function ResultsPage() {
-	const [length, setLength] = useState<FlipLength>("quick");
-	const [pickedRisk, setPickedRisk] = useState<Risk>("safe");
+	const finder = useFinder();
+	const slots = useSlots();
 
-	// Only long-term flips have a learned list
-	const isLong = length === "long";
-	const risks: Risk[] = ["safe", "risky"];
-	if (isLong) risks.push("learned");
-	const risk = risks.includes(pickedRisk) ? pickedRisk : "safe";
+	// It opens with what you're looking at on the Flips page
+	const [length, setLength] = useState<FlipLength>(finder.length);
+	const [budget, setBudget] = useState<Budget>(
+		isBig(slots.budget) ? "big" : "small",
+	);
+	const [pickedRisk, setPickedRisk] = useState<Risk>(
+		finder.list === "all" ? "safe" : finder.list,
+	);
 
+	// Only long-term flips have a learned list, and tests for two budgets
+	const tests = getTests(length, budget === "big" ? Infinity : 0);
+	const test = tests.find(({ list }) => list === pickedRisk) ?? tests[0];
+	if (!test) return null;
+
+	const { id, list, weeks, flips, flipsWon, weeksWon, profit, shown } = test;
+	const flipsName = `${describeList(list, length)} flips`;
 	return (
 		<main className="sheet">
 			<title>Test results – OSRS item tracker</title>
 
 			<div className="results-top">
-				<OutlineTop title={`–% of ${risk} flips made money`} step={6}>
-					We ran the flip finder on past prices, and followed every{" "}
-					{isLong ? "long-term" : length} flip it showed.
-				</OutlineTop>
-				<Choices
-					title="How long a flip may take"
-					choices={LENGTHS}
-					picked={length}
-					onPick={setLength}
-				/>
-				<Choices
-					title="Which flips"
-					choices={risks.map((risk) => ({
-						value: risk,
-						label: (
-							<>
-								<Mark risk={risk} />
-								{RISK_NAMES[risk]} flips
-							</>
-						),
-					}))}
-					picked={risk}
-					onPick={setPickedRisk}
-				/>
+				<div>
+					<h1 aria-live="polite">
+						{percent(flipsWon, flips)} of {list} flips made money
+					</h1>
+					<p>
+						We ran the flip finder on {weeks.length} weeks of past prices, from{" "}
+						{formatDates(test).replace(" – ", " to ")}, and followed the{" "}
+						{flipsName} it showed, with up to 8 offers at once.
+					</p>
+				</div>
+				<div className="results-choices">
+					<Choices
+						title="How long a flip may take"
+						choices={LENGTHS}
+						picked={length}
+						onPick={setLength}
+					/>
+					{length === "long" && (
+						<Choices
+							title="Budget"
+							choices={BUDGETS}
+							picked={budget}
+							onPick={setBudget}
+						/>
+					)}
+					<Choices
+						title="Which flips"
+						choices={tests.map(({ list }) => ({
+							value: list,
+							label: (
+								<>
+									<Mark risk={list} />
+									{RISK_NAMES[list]}
+								</>
+							),
+						}))}
+						picked={list}
+						onPick={setPickedRisk}
+					/>
+				</div>
 			</div>
 
 			<dl className="figures">
-				{FIGURES.map((label) => (
-					<div key={label}>
-						<dt>{label}</dt>
-						<dd>–</dd>
-					</div>
-				))}
+				<div>
+					<dt>weeks ended with a profit</dt>
+					<dd>
+						{weeksWon} of {weeks.length}
+					</dd>
+				</div>
+				<div>
+					<dt>of {formatFull(flips)} flips made money</dt>
+					<dd>{formatFull(flipsWon)}</dd>
+				</div>
+				<div>
+					<dt>{describeEarned(test)}</dt>
+					<dd>{percent(profit, shown)}</dd>
+				</div>
 			</dl>
 
-			<Outline title="Profit each week, in gp" height={280}>
-				A chart with a bar for each week. Pointing at one shows its profit.
-			</Outline>
+			<WeekChart
+				key={id}
+				label={`Profit of ${flipsName} each week. ${weeksWon} of ${weeks.length} weeks made a profit.`}
+				weeks={weeks}
+				from={test.from}
+				to={test.to}
+			/>
 
 			<div className="results-more">
 				<table>
@@ -85,29 +191,28 @@ export function ResultsPage() {
 							<th scope="col">
 								{LENGTHS.find(({ value }) => value === length)?.label} flips
 							</th>
-							{risks.map((risk) => (
-								<th key={risk} scope="col">
-									{RISK_NAMES[risk]}
+							{tests.map(({ id, list }) => (
+								<th key={id} scope="col">
+									{RISK_NAMES[list]}
 								</th>
 							))}
 						</tr>
 					</thead>
 					<tbody>
-						{FACTS.map((fact) => (
-							<tr key={fact}>
-								<th scope="row">{fact}</th>
-								{risks.map((risk) => (
-									<td key={risk}>–</td>
+						{FACTS.map(({ name, show }) => (
+							<tr key={name}>
+								<th scope="row">{name}</th>
+								{tests.map((test) => (
+									<td key={test.id}>{show(test)}</td>
 								))}
 							</tr>
 						))}
 					</tbody>
 				</table>
-				<Outline title="What the test assumes">
-					How often you check your offers, how many trades are yours, and the
-					budget. Each test has its own dates and budget.
-				</Outline>
+				<Assumptions test={test} />
 			</div>
+
+			<HowItWorks />
 		</main>
 	);
 }

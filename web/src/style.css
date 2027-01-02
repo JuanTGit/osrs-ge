@@ -1435,8 +1435,21 @@ button.key:hover {
 	padding-top: 12px;
 }
 
-.results-top .top {
+.results-top > :first-child {
 	flex: 1 1 520px;
+}
+
+.results-top p {
+	max-width: 680px;
+	margin-top: 8px;
+	color: var(--soft);
+	font-size: 15px;
+}
+
+.results-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 20px;
 }
 
 .figures {
@@ -1463,6 +1476,36 @@ button.key:hover {
 	line-height: 1.15;
 }
 
+.week-chart-top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 2px 16px;
+	margin-bottom: 8px;
+	color: var(--soft);
+	font-variant-numeric: tabular-nums;
+}
+
+.week-chart-top h2 {
+	color: var(--text);
+}
+
+.week-chart .chart {
+	height: 250px;
+}
+
+.week-chart path {
+	fill: var(--tone);
+}
+
+.week-chart .pointed {
+	fill: color-mix(in srgb, var(--tone) 60%, white);
+}
+
+.week-chart .grid.zero {
+	stroke: var(--strong);
+}
+
 .results-more {
 	display: flex;
 	flex-wrap: wrap;
@@ -1479,13 +1522,14 @@ button.key:hover {
 }
 
 .results-more :is(th, td) {
-	padding: 9px 0;
+	padding: 9px 0 9px 12px;
 	border-bottom: 1px solid var(--line);
 	font-weight: 400;
 	text-align: right;
 }
 
 .results-more th:first-child {
+	padding-left: 0;
 	text-align: left;
 }
 
@@ -1496,6 +1540,128 @@ button.key:hover {
 .results-more section {
 	flex: 1 1 320px;
 	max-width: 440px;
+}
+
+:is(.results-more, .how) ul {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 10px;
+	padding-left: 18px;
+	color: var(--soft);
+	list-style: disc;
+}
+
+.how {
+	max-width: 80ch;
+	margin-top: 36px;
+}
+
+/* ---------- The tour ---------- */
+
+/* The part that a step is about. The card goes next to it. */
+[data-tour="1"] .flips tr:has([aria-current="true"]),
+[data-tour="2"] .panel .price-chart,
+[data-tour="3"] .panel .receipt,
+[data-tour="4"] .slots {
+	anchor-name: --tour;
+	outline: 2px solid var(--accent);
+	outline-offset: 6px;
+	border-radius: 4px;
+	scroll-margin: 40px 0; /* the titles of the table stay in view */
+}
+
+/* These reach the edges, so a line around them would be cut off */
+[data-tour="1"] .flips tr:has([aria-current="true"]),
+[data-tour="4"] .slots {
+	outline-offset: -2px;
+}
+
+/* A light card, so that it stands out from the page */
+.tour {
+	position: fixed;
+	z-index: 3;
+	right: 16px;
+	bottom: 16px;
+	width: 340px;
+	padding: 18px 20px;
+	background: var(--text);
+	color: #14181a;
+	border-radius: 8px;
+	box-shadow: var(--shadow);
+	font-size: 15px;
+}
+
+.tour h2 {
+	margin-bottom: 6px;
+	font-size: 18px;
+}
+
+.tour-step {
+	margin-bottom: 4px;
+	color: #4d585e;
+	font-size: 13px;
+}
+
+.tour > div {
+	display: flex;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.tour button {
+	height: 38px;
+	padding: 0 12px;
+	border-radius: 6px;
+}
+
+.tour .tour-next {
+	padding: 0 18px;
+	background: #14181a;
+	color: #fff;
+	font-weight: 600;
+}
+
+.tour :focus-visible {
+	outline-color: #14181a;
+}
+
+/* Next to its part, or in the corner in browsers that can't do that yet */
+@supports (anchor-name: --tour) {
+	@media (width >= 900px) {
+		.tour:not(.empty) {
+			position-anchor: --tour;
+			inset: auto;
+		}
+
+		[data-tour="1"] .tour:not(.empty) {
+			top: calc(anchor(bottom) + 10px);
+			left: calc(anchor(left) + 28px);
+			position-try-fallbacks: --above;
+		}
+
+		[data-tour="2"] .tour:not(.empty),
+		[data-tour="3"] .tour:not(.empty) {
+			top: anchor(top);
+			right: calc(anchor(left) + 20px);
+			position-try-fallbacks: --upward;
+		}
+
+		[data-tour="4"] .tour:not(.empty) {
+			bottom: calc(anchor(top) + 10px);
+			left: calc(anchor(left) + 120px);
+		}
+	}
+
+	@position-try --above {
+		top: auto;
+		bottom: calc(anchor(top) + 10px);
+	}
+
+	@position-try --upward {
+		top: auto;
+		bottom: anchor(bottom);
+	}
 }
 
 /* ---------- Pages that are only an outline ---------- */
@@ -1550,44 +1716,6 @@ button.key:hover {
 .panel > .outline {
 	margin-bottom: 10px;
 	padding: 6px 12px;
-}
-
-/* The tour is a light card, so that it stands out from the page */
-#tour {
-	width: min(340px, 100% - 32px);
-	padding: 18px 20px;
-	background: var(--text);
-	color: #14181a;
-	border: 0;
-	border-radius: 8px;
-	box-shadow: var(--shadow);
-}
-
-#tour > p {
-	color: #4d585e;
-	font-size: 13px;
-}
-
-#tour h2 {
-	margin-top: 4px;
-	font-size: 18px;
-}
-
-#tour .steps {
-	margin: 10px 0 16px;
-}
-
-#tour button {
-	height: 38px;
-	padding: 0 18px;
-	background: #14181a;
-	color: #fff;
-	border-radius: 6px;
-	font-weight: 600;
-}
-
-#tour :focus-visible {
-	outline-color: #14181a;
 }
 
 /* ---------- Smaller screens ---------- */
@@ -1738,6 +1866,20 @@ button.key:hover {
 		bottom: 24px;
 	}
 
+	/* At the bottom, or at the top when it's about the slots down there */
+	.tour {
+		right: 16px;
+		left: 16px;
+		width: auto;
+		max-width: 440px;
+		margin-inline: auto;
+	}
+
+	[data-tour="4"] .tour {
+		top: 16px;
+		bottom: auto;
+	}
+
 	#left-out li {
 		grid-template-columns: 1fr;
 	}
@@ -1752,6 +1894,15 @@ button.key:hover {
 
 	.watchlist .flips :is(th, td):not(:first-child) {
 		padding: 0 6px 0 0;
+	}
+
+	/* Up to 3 columns of long numbers */
+	.results-more table {
+		font: 13px/1.45 var(--condensed);
+	}
+
+	.results-more :is(th, td) {
+		padding-left: 6px;
 	}
 
 	.sheet .chart-top .choices {
