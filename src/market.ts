@@ -45,6 +45,7 @@ export interface MarketItem extends WikiItem {
 }
 
 interface Market {
+	at: number; // when its prices were fetched, in milliseconds
 	items: MarketItem[];
 	natureRune: number | null; // its price
 	traded: number; // gp that changed hands in the last 24 hours
@@ -162,12 +163,12 @@ export const getMarket = remember(60 * 1000, async (): Promise<Market> => {
 		getLast3Weeks(),
 	]);
 	const natureRune = latest[NATURE_RUNE]?.high ?? null;
-	const now = Date.now() / 1000;
+	const at = Date.now();
 	let traded = 0;
 
 	const trades = items.map((item) => ({
 		item,
-		at: now,
+		at: at / 1000,
 		latest: latest[item.id],
 		hours: hours.map((hour) => hour[item.id]),
 		week: week.map((step) => step[item.id]),
@@ -179,7 +180,7 @@ export const getMarket = remember(60 * 1000, async (): Promise<Market> => {
 		return createMarketItem(itemTrades, day, natureRune);
 	});
 
-	return { items: marketItems, natureRune, traded, trades };
+	return { at, items: marketItems, natureRune, traded, trades };
 });
 
 // ---------- Lists ----------
