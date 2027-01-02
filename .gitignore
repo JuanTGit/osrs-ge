@@ -3,3 +3,4 @@ dist
 generated
 .env
 public/*.js
+lab/data

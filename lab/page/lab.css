@@ -1,0 +1,542 @@
+/* What the flip lab adds to the website's own styles */
+
+.intro {
+	max-width: 70ch;
+	margin-top: 8px;
+}
+
+.link {
+	color: var(--text);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+code {
+	padding: 1px 5px;
+	background: var(--float);
+	border-radius: 4px;
+	font-size: 0.9em;
+}
+
+.changes {
+	color: var(--warn);
+}
+
+.main-button {
+	padding: 0 20px;
+	background: var(--text);
+	color: var(--page);
+	border-radius: 10px;
+	font-weight: 600;
+}
+
+.main-button:hover {
+	background: #d6d6d6;
+	color: var(--page);
+}
+
+.main-button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* ---------- Forms ---------- */
+
+#test-form,
+#item-form {
+	margin-top: 28px;
+}
+
+.fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 16px 24px;
+}
+
+.field > :is(label, span) {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--soft);
+	font-size: 15px;
+}
+
+.field input,
+.rules input {
+	height: 44px;
+	padding: 0 12px;
+	background: var(--page);
+	color: var(--text);
+	border: 1px solid var(--edge);
+	border-radius: 10px;
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+}
+
+.field input {
+	width: 190px;
+}
+
+.field input[aria-invalid="true"],
+input:invalid {
+	border-color: var(--down);
+}
+
+input.changed {
+	border-color: var(--warn);
+}
+
+.wide-field {
+	flex: 1 1 260px;
+	max-width: 420px;
+}
+
+.wide-field #search {
+	width: 100%;
+}
+
+#results button {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 8px;
+	color: var(--text);
+	text-align: left;
+}
+
+#results button:hover {
+	background: var(--raised);
+}
+
+#form-note:not(:empty) {
+	margin-top: 16px;
+}
+
+.run {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 20px;
+	margin-top: 24px;
+}
+
+progress {
+	width: 260px;
+	height: 8px;
+	appearance: none;
+	background: var(--raised);
+	border: 0;
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+	background: var(--raised);
+}
+
+progress::-webkit-progress-value {
+	background: var(--up);
+}
+
+progress::-moz-progress-bar {
+	background: var(--up);
+}
+
+/* ---------- Changing the rules ---------- */
+
+#rules {
+	margin-top: 12px;
+}
+
+#rules[open] {
+	padding: 0 20px 20px;
+	border: 1px solid var(--edge);
+	border-radius: 10px;
+}
+
+#rules-changed {
+	color: var(--warn);
+}
+
+#rules > p {
+	max-width: 75ch;
+	margin-bottom: 20px;
+}
+
+#rule-numbers .field {
+	max-width: 240px;
+}
+
+.rules {
+	width: 100%;
+	max-width: 900px;
+	margin: 28px 0 12px;
+	border-spacing: 0;
+}
+
+.rules :is(th, td) {
+	padding: 6px 12px 6px 0;
+	border-bottom: 1px solid var(--edge);
+	font-weight: 400;
+	text-align: left;
+}
+
+.rules thead th {
+	color: var(--soft);
+	font-size: 14px;
+}
+
+.rules td {
+	width: 210px;
+	white-space: nowrap;
+}
+
+.rules input {
+	width: 140px;
+	height: 38px;
+	margin-right: 8px;
+}
+
+/* ---------- Tables ---------- */
+
+/* Wide tables scroll sideways on small screens */
+.sideways {
+	overflow-x: auto;
+}
+
+.lab-table {
+	width: 100%;
+	border-spacing: 0;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lab-table.items {
+	table-layout: auto;
+}
+
+.lab-table :is(th, td),
+.lab-table.items th:not(:first-child) {
+	width: auto;
+	padding: 0 10px;
+	text-align: right;
+}
+
+.lab-table :is(th, td):first-child {
+	padding-left: 8px;
+	text-align: left;
+}
+
+.lab-table th {
+	height: 40px;
+	border-bottom: 1px solid var(--edge);
+	color: var(--soft);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.lab-table td {
+	height: 48px;
+}
+
+.lab-table tr[aria-current] {
+	background: var(--float);
+}
+
+.lab-table :is(.looks, .changes) {
+	display: block;
+	font-size: 14px;
+}
+
+.tests td:first-child {
+	padding-bottom: 8px;
+}
+
+.lab-table .changes {
+	max-width: 360px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lab-table td:first-child > a:not(:has(.icon)) {
+	display: inline-block;
+	padding: 6px 0;
+}
+
+.lab-table td:first-child > a:hover {
+	text-decoration: underline;
+}
+
+/* ---------- One test ---------- */
+
+#result-settings,
+#result-sum {
+	max-width: 75ch;
+}
+
+#result .facts {
+	margin: 24px 0;
+}
+
+.note,
+.facts .note {
+	display: block;
+	font-size: 14px;
+}
+
+#result h3 {
+	margin: 40px 0 4px;
+}
+
+/* Charts are drawn for the height they have, so they need one while empty */
+.chart:empty:not(.loading) {
+	height: 320px;
+}
+
+#weeks {
+	cursor: pointer;
+}
+
+.bar.faded {
+	opacity: 0.35;
+}
+
+.zero {
+	stroke: var(--soft);
+}
+
+.flips-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 0 24px;
+}
+
+#more {
+	margin-top: 12px;
+}
+
+/* ---------- One item ---------- */
+
+#answer > section {
+	margin-top: 48px;
+}
+
+.verdict-box p {
+	margin-top: 8px;
+}
+
+.verdict-box .item-name {
+	gap: 12px;
+}
+
+.verdict-box h2 {
+	margin: 0;
+}
+
+#happened-text {
+	max-width: 75ch;
+}
+
+.legend li {
+	display: flex;
+	align-items: center;
+}
+
+/* A short dashed line, like the one in the chart */
+.key-moment::before {
+	content: "";
+	width: 2px;
+	height: 14px;
+	margin-right: 8px;
+	background: repeating-linear-gradient(var(--text) 0 3px, transparent 3px 6px);
+}
+
+.moment {
+	stroke: var(--text);
+	stroke-dasharray: 4 4;
+}
+
+.mark {
+	fill: var(--text);
+	stroke: var(--page);
+}
+
+.steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.steps li {
+	display: grid;
+	grid-template-columns: 170px 250px 1fr;
+	gap: 0 24px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--edge);
+}
+
+.steps b {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.checks {
+	width: 100%;
+	margin-top: 16px;
+	border-spacing: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.checks :is(th, td) {
+	padding: 10px 16px 10px 0;
+	border-bottom: 1px solid var(--edge);
+	font-weight: 400;
+	text-align: left;
+	vertical-align: top;
+}
+
+.checks thead th {
+	color: var(--soft);
+	font-size: 14px;
+}
+
+.passes {
+	color: var(--soft);
+}
+
+.passes .mark-text {
+	color: var(--up);
+}
+
+.fails .mark-text {
+	color: var(--down);
+}
+
+/* ---------- Where it comes from ---------- */
+
+ol.notes {
+	padding-left: 20px;
+	list-style: decimal;
+}
+
+.notes b {
+	color: var(--text);
+	font-weight: 600;
+}
+
+#saved {
+	margin: 20px 0 4px;
+}
+
+#update {
+	margin-top: 12px;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 760px) {
+	.field,
+	.field input {
+		width: 100%;
+	}
+
+	.fields > .field:not(:has(.lengths), .wide-field) {
+		width: calc(50% - 12px);
+	}
+
+	.field .lengths {
+		width: fit-content;
+	}
+
+	/* Each test becomes a small card, and flips keep only what matters most */
+	.tests :is(tbody, tr, td) {
+		display: block;
+		height: auto;
+	}
+
+	.tests thead,
+	.lab-table .more {
+		display: none;
+	}
+
+	.tests tr {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 8px 16px;
+		padding: 12px 8px;
+		border-bottom: 1px solid var(--edge);
+	}
+
+	.tests td {
+		padding: 0;
+		text-align: left;
+		white-space: normal;
+	}
+
+	.tests td:first-child {
+		grid-column: 1 / -1;
+		padding: 0;
+	}
+
+	.tests button {
+		margin-left: -12px; /* lines its text up with the rest */
+	}
+
+	.tests td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		color: var(--soft);
+		font-size: 14px;
+	}
+
+	.lab-table.items td:first-child {
+		max-width: 46vw;
+	}
+
+	.steps li {
+		grid-template-columns: 1fr auto;
+	}
+
+	.steps b {
+		text-align: right;
+	}
+
+	.steps p {
+		grid-column: 1 / -1;
+	}
+
+	.rules :is(tbody, tr),
+	.checks :is(tbody, tr) {
+		display: block;
+	}
+
+	.rules thead,
+	.checks thead {
+		display: none;
+	}
+
+	.rules tr,
+	.checks tr {
+		padding: 10px 0;
+		border-bottom: 1px solid var(--edge);
+	}
+
+	.rules :is(th, td),
+	.checks :is(th, td) {
+		display: block;
+		width: auto;
+		padding: 3px 0;
+		border: 0;
+	}
+
+	.rules td::before,
+	.checks td::before {
+		content: attr(data-label);
+		display: inline-block;
+		width: 76px;
+		color: var(--soft);
+	}
+}

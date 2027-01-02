@@ -1,5 +1,5 @@
 {
-	// Builds the page's script: client/app.ts -> public/app.js
+	// Builds the pages' scripts: client/*.ts -> public/*.js
 	"extends": "../tsconfig.json",
 	"include": ["."],
 	"compilerOptions": {

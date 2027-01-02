@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>OSRS item tracker</title>
+		<link rel="icon" href="favicon.svg" />
+		<link rel="stylesheet" href="style.css" />
+		<script type="module" src="list.js"></script>
+	</head>
+	<body>
+		<header class="top">
+			<a class="brand" href="/">OSRS item tracker</a>
+			<a class="nav" href="/flips">Flip finder</a>
+			<form id="search-form" role="search">
+				<input
+					id="search"
+					type="search"
+					placeholder="Search for an item"
+					aria-label="Search for an item"
+					autocomplete="off"
+					spellcheck="false"
+				/>
+				<ul id="results" aria-label="Search results" hidden></ul>
+			</form>
+		</header>
+
+		<main>
+			<nav id="lists" class="pills" aria-label="Lists"></nav>
+			<h1 id="title"></h1>
+			<p id="about" class="soft"></p>
+			<p id="note" class="soft">Loading prices…</p>
+			<div id="table"></div>
+		</main>
+
+		<p id="message" role="status"></p>
+	</body>
+</html>

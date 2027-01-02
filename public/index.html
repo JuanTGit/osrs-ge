@@ -4,106 +4,67 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>OSRS item tracker</title>
+		<link rel="icon" href="favicon.svg" />
 		<link rel="stylesheet" href="style.css" />
-		<script type="module" src="app.js"></script>
+		<script type="module" src="home.js"></script>
 	</head>
 	<body>
-		<main>
-			<h1>Grand Exchange item tracker</h1>
-
-			<section class="search">
-				<label for="search">Search for an item</label>
+		<header class="top">
+			<a class="brand" href="/">OSRS item tracker</a>
+			<a class="nav" href="/flips">Flip finder</a>
+			<form id="search-form" role="search">
 				<input
 					id="search"
 					type="search"
-					placeholder="Try abyssal whip"
+					placeholder="Search for an item"
+					aria-label="Search for an item"
 					autocomplete="off"
 					spellcheck="false"
 				/>
 				<ul id="results" aria-label="Search results" hidden></ul>
+			</form>
+		</header>
+
+		<main>
+			<h1>The Grand Exchange today</h1>
+			<p id="summary" class="soft" hidden>
+				<span><b id="traded"></b> traded in the last 24 hours</span>
+				<span><b id="rising" class="up"></b> items rising</span>
+				<span><b id="falling" class="down"></b> items falling</span>
+			</p>
+
+			<section aria-labelledby="flip-title">
+				<h2 id="flip-title">Find a flip</h2>
+				<form class="flip-form" action="/flips">
+					<div>
+						<label for="budget">Your budget</label>
+						<div class="budget">
+							<input
+								id="budget"
+								name="budget"
+								type="text"
+								autocomplete="off"
+								spellcheck="false"
+							/>
+							<button type="submit">Find flips</button>
+						</div>
+					</div>
+				</form>
 			</section>
 
-			<p id="message" role="status"></p>
+			<section aria-labelledby="tracked-title">
+				<h2 id="tracked-title">Your tracked items</h2>
+				<ul id="tracked" class="cards"></ul>
+				<p id="tracked-note" class="soft"></p>
+			</section>
 
-			<section class="tracked" aria-labelledby="tracked-title">
-				<h2 id="tracked-title">Tracked items <span id="count"></span></h2>
-				<ul id="tracked"></ul>
-				<p id="empty" hidden>
-					Nothing tracked yet. Search for an item above and add it.
-				</p>
+			<section aria-labelledby="market-title">
+				<h2 id="market-title">Market highlights</h2>
+				<p id="market-note" class="soft">Loading prices…</p>
+				<div id="lists" class="lists"></div>
 			</section>
 		</main>
 
-		<!-- Opens when a tracked item is clicked -->
-		<dialog id="detail" aria-labelledby="detail-name" closedby="any">
-			<div class="detail-top">
-				<span id="detail-icon"></span>
-				<h2 id="detail-name"></h2>
-				<button id="detail-close" type="button">Close</button>
-			</div>
-
-			<dl class="prices">
-				<div>
-					<dt>Buy now for</dt>
-					<dd id="detail-high"></dd>
-				</div>
-				<div>
-					<dt>Sell now for</dt>
-					<dd id="detail-low"></dd>
-				</div>
-			</dl>
-			<p id="detail-message" role="status"></p>
-
-			<h3>Price history</h3>
-			<div class="periods" role="group" aria-label="Period">
-				<button type="button" data-period="24h">24h</button>
-				<button type="button" data-period="7d">7d</button>
-				<button type="button" data-period="30d">30d</button>
-				<button type="button" data-period="6m">6m</button>
-				<button type="button" data-period="1y">1y</button>
-			</div>
-
-			<div id="chart-body">
-				<!-- Names the lines, and shows the prices at the point you're on -->
-				<div class="readout" aria-live="polite">
-					<span id="chart-date"></span>
-					<span class="key high">Buy <b id="chart-high"></b></span>
-					<span class="key low">Sell <b id="chart-low"></b></span>
-				</div>
-				<div
-					id="chart"
-					tabindex="0"
-					role="group"
-					aria-label="Price chart. Use the left and right arrow keys to read each point."
-				></div>
-				<details>
-					<summary>Show as a table</summary>
-					<table>
-						<thead>
-							<tr>
-								<th scope="col">Date</th>
-								<th scope="col">Buy</th>
-								<th scope="col">Sell</th>
-							</tr>
-						</thead>
-						<tbody id="chart-rows"></tbody>
-					</table>
-				</details>
-			</div>
-			<p id="chart-note" class="note"></p>
-
-			<h3>Your saved prices</h3>
-			<table id="detail-table">
-				<thead>
-					<tr>
-						<th scope="col">Saved</th>
-						<th scope="col">Buy</th>
-						<th scope="col">Sell</th>
-					</tr>
-				</thead>
-				<tbody id="detail-history"></tbody>
-			</table>
-			<p id="detail-note" class="note"></p>
-		</dialog>
+		<p id="message" role="status"></p>
 	</body>
 </html>
