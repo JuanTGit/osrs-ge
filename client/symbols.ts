@@ -3,7 +3,7 @@
 const DOLLAR =
 	"M12 3v18M16.5 7.6C15.6 6.2 14 5.5 12 5.5c-2.6 0-4.6 1.2-4.6 3.2 0 4.5 9.4 2.2 9.4 6.7 0 2-2.1 3.1-4.8 3.1-2.2 0-4-.8-5-2.4";
 
-const SHAPES = {
+export const SHAPES = {
 	// One for each list on the home page
 	gainers: "M3 17l6-6 4 4 8-8M15 7h6v6",
 	losers: "M3 7l6 6 4-4 8 8M15 17h6v-6",

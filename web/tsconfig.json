@@ -1,0 +1,13 @@
+{
+	// Checks the new front end. Vite builds it: web/ -> web/dist
+	"extends": "../tsconfig.json",
+	"include": ["src", "vite.config.ts"],
+	"compilerOptions": {
+		"rootDir": "..", // it shares some files with client/
+		"noEmit": true,
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"lib": ["esnext", "dom"], // browser types, e.g. document
+		"types": ["vite/client"]
+	}
+}
